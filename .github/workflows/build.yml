@@ -1,0 +1,76 @@
+name: build
+# Builds the app and its installer, checks the rules, and has the app record a real task on Windows Server (x64) and
+# Windows 11 (Arm64). Everything lands on the prerelease named after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      os: { description: "Which machines record", default: '["windows-2025", "windows-11-arm"]' }
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: build-${{ github.run_number }}
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          $v = (Get-Content VERSION).Trim(); "V=$v" >> $env:GITHUB_ENV
+          dotnet build src/SnapAppSteps.csproj -c Release -p:Version=$v -o out/app --nologo -v q
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item out/app/*.xml, out/app/*Wpf* -ErrorAction Ignore
+          dotnet build tests/Hand.csproj -c Release -o out/hand --nologo -v q
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem out/app -Recurse -File | Select-Object @{n='File';e={Resolve-Path $_.FullName -Relative}}, Length
+      - name: Rules
+        run: |
+          $p = Start-Process "out/app/SnapApp Steps Recorder.exe" -ArgumentList '--self-test','out/rules.txt' -Wait -PassThru
+          Get-Content out/rules.txt
+          exit $p.ExitCode
+      - name: Installer
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
+          & $iscc /Q "/DAppVersion=$env:V" installer/steps.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - shell: bash
+        run: |
+          sed -i 's/\r$//' scripts/release.sh
+          (cd out && 7z a -bso0 kit.zip app hand ../tests)
+          bash scripts/release.sh out/SnapApp-Steps-Recorder-Setup-*.exe out/kit.zip out/rules.txt
+  live:
+    needs: build
+    strategy: { fail-fast: false, matrix: { os: "${{ fromJSON(inputs.os) }}" } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p kit.zip -p '*-Setup-*.exe' && 7z x -bso0 kit.zip
+      - name: Installs, starts, leaves
+        shell: pwsh
+        run: |
+          $setup = (Get-Item *-Setup-*.exe).FullName; $app = "$env:LOCALAPPDATA\Programs\SnapApp Steps Recorder"
+          $s = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; "setup ended by itself: $($s.WaitForExit(90000)), code $($s.ExitCode)"
+          "installed: $(Test-Path "$app\SnapApp Steps Recorder.exe"), in the Start menu: $(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SnapApp Steps Recorder.lnk")"
+          Start-Process "$app\SnapApp Steps Recorder.exe"; Start-Sleep 12
+          "running: $(@(Get-Process 'SnapApp Steps Recorder' -ErrorAction Ignore).Count), window: $((Get-Process 'SnapApp Steps Recorder' -ErrorAction Ignore).MainWindowTitle)"
+          Get-Content "$env:LOCALAPPDATA\SnapApp Steps Recorder\log.txt" -ErrorAction Ignore
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES'; Start-Sleep 9
+          "after uninstall: $(Test-Path "$app\SnapApp Steps Recorder.exe"), running: $(@(Get-Process 'SnapApp Steps Recorder' -ErrorAction Ignore).Count)"
+      - name: Records a real task
+        shell: pwsh
+        run: |
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/live.mjs','app','hand/hand.exe','said' -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob; rm -rf said/edge said/home; mv said "said-${{ matrix.os }}" && 7z a -bso0 "said-${{ matrix.os }}.zip" "said-${{ matrix.os }}"
+          gh release upload "$TAG" "said-${{ matrix.os }}.zip" --clobber

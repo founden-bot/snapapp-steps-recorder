@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Interop.UIAutomationClient;
+
+namespace SnapAppSteps
+{
+    /// <summary>What stands under the pointer: its kind (the guide page's own words for one), its name and its place on the screen.</summary>
+    internal sealed class Seen
+    {
+        public string Kind = "spot", Label = "";
+        public Native.RECT? Box;
+        public Native.POINT At;
+        public int When;
+    }
+
+    /// <summary>
+    /// Reads the name of what is under the pointer from Windows' own accessibility service, the one screen readers use.
+    /// It reads names and places only: never the text inside a field. It looks when the pointer comes to rest as well as at
+    /// the click, because a menu can be gone by the time the click is answered.
+    /// </summary>
+    internal sealed class Eyes : IDisposable
+    {
+        private const int Name = 30005, ControlType = 30003, Rectangle = 30001, HelpText = 30013, Framework = 30024;
+        private const int Button = 50000, CheckBox = 50002, ComboBox = 50003, Edit = 50004, Hyperlink = 50005, Image = 50006, ListItem = 50007, MenuItem = 50011,
+            RadioButton = 50013, TabItem = 50019, Text = 50020, TreeItem = 50024, DataItem = 50029, Document = 50030, SplitButton = 50031, Header = 50034, HeaderItem = 50035;
+        private static readonly HashSet<int> Pressed = new HashSet<int> { Button, Hyperlink, ListItem, MenuItem, TabItem, TreeItem, DataItem, SplitButton, HeaderItem };
+        private static readonly HashSet<int> Rows = new HashSet<int> { ListItem, DataItem, TreeItem };
+
+        private sealed class Question { public Native.POINT At; public Seen Answer; public readonly ManualResetEventSlim Done = new ManualResetEventSlim(); }
+
+        private readonly object door = new object();
+        private readonly AutoResetEvent asked = new AutoResetEvent(false);
+        private readonly Thread thread;
+        private Question click;
+        private Native.POINT? rest;
+        private Seen last;
+        private volatile bool over;
+
+        public Eyes()
+        {
+            thread = new Thread(Watch) { IsBackground = true, Name = "eyes" };
+            thread.SetApartmentState(ApartmentState.MTA);
+            thread.Start();
+        }
+
+        /// <summary>The pointer moved here: looked at once it rests, so the answer is ready when the click comes.</summary>
+        public void Moved(Native.POINT at) { lock (door) rest = at; asked.Set(); }
+
+        /// <summary>What was clicked: an answer from now when Windows gives one in time, or what stood there a moment ago.</summary>
+        public Seen Clicked(Native.POINT at, int patience)
+        {
+            var question = new Question { At = at };
+            lock (door) { click = question; rest = null; }
+            asked.Set();
+            question.Done.Wait(patience);
+            var now = question.Answer; var before = last;
+            bool known = before != null && Math.Abs(before.At.X - at.X) < 4 && Math.Abs(before.At.Y - at.Y) < 4 && unchecked(Environment.TickCount - before.When) < 4000;
+            if (now != null && (now.Label != "" || !known || before.Label == "")) return now;
+            return known ? before : now ?? new Seen { At = at };
+        }
+
+        public void Dispose() { over = true; asked.Set(); }
+
+        private void Watch()
+        {
+            IUIAutomation uia;
+            IUIAutomationCacheRequest wanted;
+            IUIAutomationTreeWalker walker;
+            try
+            {
+                uia = new CUIAutomation8();
+                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 700; patient.TransactionTimeout = 700; }
+                wanted = uia.CreateCacheRequest();
+                foreach (var property in new[] { Name, ControlType, Rectangle, HelpText, Framework }) wanted.AddProperty(property);
+                walker = uia.ControlViewWalker;
+            }
+            catch (Exception e) { Log.Write("names: " + e.GetType().Name); return; }
+
+            while (!over)
+            {
+                asked.WaitOne();
+                Question question; Native.POINT? at;
+                lock (door) { question = click; click = null; at = rest; }
+                if (question != null)
+                {
+                    question.Answer = Look(uia, wanted, walker, question.At);
+                    question.Done.Set();
+                    continue;
+                }
+                if (at == null || over) continue;
+                Thread.Sleep(45); // moving on: only a pointer that rests is worth a look
+                lock (door) { if (click != null || rest == null || rest.Value.X != at.Value.X || rest.Value.Y != at.Value.Y) { asked.Set(); continue; } rest = null; }
+                var seen = Look(uia, wanted, walker, at.Value);
+                if (seen != null) last = seen;
+            }
+        }
+
+        private static Seen Look(IUIAutomation uia, IUIAutomationCacheRequest wanted, IUIAutomationTreeWalker walker, Native.POINT at)
+        {
+            try
+            {
+                var leaf = uia.ElementFromPointBuildCache(new tagPOINT { x = at.X, y = at.Y }, wanted);
+                if (leaf == null) return null;
+                var chain = new List<IUIAutomationElement> { leaf };
+                for (var up = leaf; chain.Count < 6; chain.Add(up)) { up = walker.GetParentElementBuildCache(up, wanted); if (up == null) break; }
+                var seen = Say(chain);
+                seen.At = at; seen.When = Environment.TickCount;
+                return seen;
+            }
+            catch (Exception) { return null; } // the program did not answer, or the element is gone
+        }
+
+        private static Seen Say(List<IUIAutomationElement> chain)
+        {
+            int[] types = new int[chain.Count];
+            for (int i = 0; i < types.Length; i++) types[i] = chain[i].CachedControlType;
+            for (int i = 0; i < types.Length; i++)
+            {
+                int type = types[i];
+                // The name of a file is a text field inside its row, and the arrow of a list is a button inside the list.
+                if (type == Edit || type == Text || type == Image)
+                    for (int row = i + 1; row < Math.Min(types.Length, i + 3); row++)
+                        if (Rows.Contains(types[row]) && Clean(chain[row].CachedName) != "") return Found(chain[row], "press");
+                if ((type == Edit || type == Button) && i + 1 < types.Length && types[i + 1] == ComboBox) return Found(chain[i + 1], "choose");
+                if (type == ComboBox) return Found(chain[i], "choose");
+                if (type == CheckBox || type == RadioButton) return Found(chain[i], "tick");
+                if (type == Edit) return Found(chain[i], "field");
+                if (type == Document) return chain[i].CachedFrameworkId == "Chrome" || chain[i].CachedFrameworkId == "Gecko" ? Spot(chain[0]) : Found(chain[i], "field");
+                if (Pressed.Contains(type)) return Found(chain[i], "press");
+            }
+            return Spot(chain[0]);
+        }
+
+        private static Seen Found(IUIAutomationElement element, string kind)
+        {
+            var label = Clean(element.CachedName);
+            if (label == "") label = Clean(element.CachedHelpText);
+            return new Seen { Kind = kind, Label = label, Box = Place(element) };
+        }
+
+        /// <summary>Nothing that can be pressed: its words when they are few, or the bare place.</summary>
+        private static Seen Spot(IUIAutomationElement element)
+        {
+            var label = element.CachedControlType == Text || element.CachedControlType == Image ? Clean(element.CachedName) : "";
+            return label.Length > 0 && label.Length <= 40 && !label.EndsWith("…") ? new Seen { Label = label, Box = Place(element) } : new Seen();
+        }
+
+        private static Native.RECT? Place(IUIAutomationElement element)
+        {
+            var r = element.CachedBoundingRectangle;
+            return r.right > r.left && r.bottom > r.top ? new Native.RECT { Left = r.left, Top = r.top, Right = r.right, Bottom = r.bottom } : (Native.RECT?)null;
+        }
+
+        private static readonly Regex Spaces = new Regex(@"[\s\u200b\u200e\u200f\ufffc]+"), Keys = new Regex(@"\s*\((?:Alt|Ctrl|Shift|Strg|Umschalt|Maj|Win|F\d{1,2})\b[^)]*\)$", RegexOptions.IgnoreCase),
+            Taskbar = new Regex(@"(?: - \d+ running windows?| pinned)$");
+
+        /// <summary>A name as a person reads it on the screen: one line, without the shortcut some programs put behind it.</summary>
+        internal static string Clean(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            int tab = name.IndexOf('\t');
+            var line = Spaces.Replace(tab > 0 ? name.Substring(0, tab) : name, " ").Trim();
+            line = Taskbar.Replace(Taskbar.Replace(Keys.Replace(line, ""), ""), "");
+            return line.Length > 60 ? line.Substring(0, 57).TrimEnd() + "…" : line;
+        }
+    }
+
+    /// <summary>The program a click went to, as its own file names it.</summary>
+    internal static class Programs
+    {
+        private static readonly Dictionary<uint, string> known = new Dictionary<uint, string>();
+        private static readonly HashSet<string> Shell = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Progman", "WorkerW", "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow", "#32768" };
+
+        /// <summary>The program's name, or "" for Windows itself: the taskbar, the Start menu, the desktop and menus.</summary>
+        public static string NameOf(IntPtr root, uint pid)
+        {
+            var kind = Native.ClassOf(root);
+            if (Shell.Contains(kind)) return "";
+            if (kind == "ApplicationFrameWindow") return Eyes.Clean(Native.TitleOf(root)); // a Store app: its window belongs to Windows, its title is its name
+            if (known.TryGetValue(pid, out var name)) return name;
+            try
+            {
+                using (var process = Process.GetProcessById((int)pid))
+                {
+                    var file = process.MainModule.FileVersionInfo;
+                    name = Path.GetFileName(file.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) ? "File Explorer" : (file.FileDescription ?? "").Trim();
+                    if (name == "" || name.Length > 40) name = (file.ProductName ?? "").Trim();
+                    if (name.Length > 40) name = "";
+                }
+            }
+            catch (Exception) { name = ""; }
+            return known[pid] = name;
+        }
+    }
+}

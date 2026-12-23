@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapApp</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="windows.css">
+</head>
+<body class="page" data-view="loading">
+  <header class="bar">
+    <a class="brand" href="#" data-t-label="allGuides"><img src="icons/32.png" alt="" width="20" height="20"><span data-t="appShort"></span></a>
+    <div class="spacer"></div>
+    <div class="files" id="files">
+      <button class="secondary" id="copy" type="button" data-t="copy"></button>
+      <button class="secondary" id="word" type="button" data-t="saveWord"></button>
+      <button class="secondary" id="web" type="button" data-t="saveWeb"></button>
+      <button class="primary" id="pdf" type="button" data-t="savePdf"></button>
+    </div>
+  </header>
+
+  <main class="guide" id="guide">
+    <textarea class="title" id="title" rows="1" data-t-hint="titleHint" data-t-label="titleHint"></textarea>
+    <p class="look" id="look" data-t="lookFirst"></p>
+    <ol class="steps" id="steps"></ol>
+    <p class="made" id="made"><a id="made-link" target="_blank" rel="noopener"></a><button class="link" id="made-pro" type="button" data-t="removeLine"></button></p>
+    <div class="after"><button class="secondary" id="more" type="button"><span class="dot"></span><span data-t="recordMore"></span></button><button class="link quiet" id="drop" type="button" data-t="deleteGuide"></button></div>
+  </main>
+
+  <main class="library" id="library">
+    <div class="start"><h1 data-t="yourGuides" id="library-title"></h1><button class="primary large" id="record" type="button"><span class="dot"></span><span data-t="record"></span></button></div>
+    <p class="notice" id="notice" data-t="nothingRecorded" hidden></p>
+    <div class="empty" id="empty">
+      <ol>
+        <li><span data-t="how1"></span></li>
+        <li><span data-t="how2"></span></li>
+        <li><span data-t="how3"></span></li>
+      </ol>
+      <p data-t="privacyLine"></p>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="pro-line"><span id="pro-state"></span> <button class="link" id="library-pro" type="button" data-t="getPro"></button></p>
+  </main>
+
+  <dialog id="pro-window" aria-labelledby="pro-title">
+    <h2 id="pro-title"></h2>
+    <p id="pro-body"></p>
+    <p class="price" id="pro-price" hidden></p>
+    <div class="actions">
+      <button class="primary large" id="pro-buy" type="button" data-t="getPro"></button>
+      <button class="secondary large" id="pro-first" type="button"></button>
+      <button class="link quiet" id="pro-close" type="button" data-t="notNow"></button>
+    </div>
+  </dialog>
+
+  <dialog id="drop-window" aria-labelledby="drop-title">
+    <h2 id="drop-title" data-t="deleteGuideAsk"></h2>
+    <p data-t="deleteGuideBody"></p>
+    <div class="actions row">
+      <button class="secondary" id="drop-no" type="button" data-t="keep"></button>
+      <button class="danger" id="drop-yes" type="button" data-t="deleteGuide"></button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button class="link" id="toast-undo" type="button" data-t="undo" hidden></button></div>
+  <script type="module" src="windows.js"></script>
+</body>
+</html>
