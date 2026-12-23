@@ -61,6 +61,7 @@ namespace SnapAppSteps
             web.NewWindowRequested += (s, e) => { e.Handled = true; Browse(e.Uri); };
             web.ContextMenuRequested += (s, e) => { if (!e.ContextMenuTarget.IsEditable && !e.ContextMenuTarget.HasSelection) e.Handled = true; };
             web.ProcessFailed += (s, e) => { Log.Write("page: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); };
+            web.PermissionRequested += (s, e) => { if (e.Uri.StartsWith(Origin + "/", StringComparison.Ordinal) && e.PermissionKind == CoreWebView2PermissionKind.MultipleAutomaticDownloads) e.State = CoreWebView2PermissionState.Allow; };
             web.DownloadStarting += Save;
             web.WebMessageReceived += async (s, e) => { try { await Heard(Json.Read(e.WebMessageAsJson)); } catch (Exception error) { Log.Write("message: " + error); } };
             web.Navigate(Origin + "/guide.html?lang=" + Words.Language);
