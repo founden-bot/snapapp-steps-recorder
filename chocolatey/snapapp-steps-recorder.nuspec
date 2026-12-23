@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>snapapp-steps-recorder</id>
+    <version>1.0.0</version>
+    <packageSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder</packageSourceUrl>
+    <owners>O-mega Enterprise, Inc.</owners>
+    <title>SnapApp Steps Recorder</title>
+    <authors>O-mega Enterprise, Inc.</authors>
+    <projectUrl>https://snapapp.im/steps-recorder-windows</projectUrl>
+    <iconUrl>https://snapapp.im/brand/icon.svg</iconUrl>
+    <copyright>Copyright O-mega Enterprise, Inc. All rights reserved.</copyright>
+    <licenseUrl>https://snapapp.im/legal/terms</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder</projectSourceUrl>
+    <docsUrl>https://snapapp.im/steps-recorder-windows</docsUrl>
+    <bugTrackerUrl>https://github.com/founden-bot/snapapp-steps-recorder/issues</bugTrackerUrl>
+    <tags>steps-recorder psr screenshots documentation how-to sop guides pdf docx offline</tags>
+    <summary>Offline Windows Steps Recorder (psr.exe) alternative that turns every click into a numbered PDF, Word or HTML guide.</summary>
+    <description>SnapApp Steps Recorder for Windows turns every mouse click in any Windows program into a numbered step with a screenshot from just before the click, a frame around the clicked control, and a label read from Windows UI Automation. No keyboard hook, no account, nothing uploaded, and no administrator rights required. Free up to 10 steps per guide; unlimited with SnapApp Pro.</description>
+    <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
