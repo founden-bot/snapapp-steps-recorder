@@ -4,6 +4,13 @@ Go through a task once, and get a numbered guide with a picture of every step. T
 
 **Download**: [snapapp.im/steps-recorder-windows](https://snapapp.im/steps-recorder-windows) or the [latest release](https://github.com/founden-bot/snapapp-steps-recorder/releases/latest). Windows 10 (1809) or later and Windows 11, on x64 and Arm. No administrator, no account.
 
+**Install with Scoop**:
+
+```powershell
+scoop bucket add snapapp https://github.com/founden-bot/snapapp-steps-recorder
+scoop install snapapp/snapapp-steps-recorder
+```
+
 - **Every click, in any program**: a picture of the screen from just before the click, with a frame around what you clicked.
 - **The words are written for you**: *Click “Save as”*, *Tick “Breakfast included”*, *Right-click “Rates 2027.txt”*. Change any line.
 - **Cover what is private** before you send it. The cover becomes part of the picture.
