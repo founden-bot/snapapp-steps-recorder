@@ -72,5 +72,5 @@ jobs:
       - if: always()
         shell: bash
         run: |
-          shopt -s nullglob; rm -rf said/edge said/home; mv said "said-${{ matrix.os }}" && 7z a -bso0 "said-${{ matrix.os }}.zip" "said-${{ matrix.os }}"
+          mv said "said-${{ matrix.os }}" && 7z a -bso0 "said-${{ matrix.os }}.zip" "said-${{ matrix.os }}"
           gh release upload "$TAG" "said-${{ matrix.os }}.zip" --clobber

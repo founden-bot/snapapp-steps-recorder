@@ -19,6 +19,8 @@ namespace SnapAppSteps
     /// </summary>
     internal sealed class GuideWindow : Form
     {
+        /// <summary>Set by tests/live.mjs alone: the folder files are saved in without asking.</summary>
+        private const string TestSaves = "SNAPAPP_STEPS_SAVE";
         private const string Origin = "https://steps.snapapp.example", Site = "https://snapapp.im";
         private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.White };
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
@@ -52,7 +54,8 @@ namespace SnapAppSteps
             var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Log.Folder, "Browser"), options);
             await view.EnsureCoreWebView2Async(environment);
             var web = view.CoreWebView2;
-            web.Settings.AreDevToolsEnabled = web.Settings.AreBrowserAcceleratorKeysEnabled = web.Settings.IsStatusBarEnabled = web.Settings.IsZoomControlEnabled = web.Settings.IsPasswordAutosaveEnabled = web.Settings.IsGeneralAutofillEnabled = false;
+            web.Settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable(TestSaves) != null; // the test on a real PC reads the page
+            web.Settings.AreBrowserAcceleratorKeysEnabled = web.Settings.IsStatusBarEnabled = web.Settings.IsZoomControlEnabled = web.Settings.IsPasswordAutosaveEnabled = web.Settings.IsGeneralAutofillEnabled = false;
             web.SetVirtualHostNameToFolderMapping(new Uri(Origin).Host, Path.Combine(Program.Folder, "web"), CoreWebView2HostResourceAccessKind.Deny);
             web.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith(Origin + "/", StringComparison.Ordinal)) { e.Cancel = true; Browse(e.Uri); } };
             web.NewWindowRequested += (s, e) => { e.Handled = true; Browse(e.Uri); };
@@ -130,7 +133,7 @@ namespace SnapAppSteps
         // ---------- files ----------
         private string Ask(string name, string filter)
         {
-            var automatic = Environment.GetEnvironmentVariable("SNAPAPP_STEPS_SAVE"); // the test on a real PC names the folder
+            var automatic = Environment.GetEnvironmentVariable(TestSaves);
             if (automatic != null) return Path.Combine(automatic, name);
             using (var ask = new SaveFileDialog { FileName = name, Filter = filter + "|*" + Path.GetExtension(name), OverwritePrompt = true })
                 return ask.ShowDialog(this) == DialogResult.OK ? ask.FileName : null;

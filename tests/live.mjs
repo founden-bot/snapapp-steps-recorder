@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline';
 import path from 'node:path';
 
 const [appFolder, handFile, said] = process.argv.slice(2).map((p) => path.resolve(p));
-const saves = path.join(said, 'files'), home = path.join(said, 'home'), desk = path.join(said, 'desk');
+const saves = path.join(said, 'files'), scratch = path.join(said, '..', 'scratch'), home = path.join(scratch, 'home'), desk = path.join(scratch, 'desk');
 for (const folder of [said, saves, home, desk]) mkdirSync(folder, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let wrong = 0;
@@ -28,13 +28,16 @@ const press = async (how, window, name, type) => { const at = await find(window,
 
 // ---------- the app and its page ----------
 const PORT = 9333;
-const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: 'en-US', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` };
+const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: 'en-US', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
 const exe = path.join(appFolder, 'SnapApp Steps Recorder.exe');
 const start = (...args) => spawn(exe, args, { env, stdio: 'ignore' });
 async function page() {
+  let last = '';
   for (let i = 0; i < 80; i++) {
     try {
-      const target = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((one) => one.url.includes('guide.html'));
+      const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+      last = `pages: ${targets.map((one) => `${one.type} ${one.url}`).join(', ')}`;
+      const target = targets.find((one) => one.url.includes('guide.html'));
       if (target) {
         const socket = new WebSocket(target.webSocketDebuggerUrl);
         await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
@@ -47,10 +50,10 @@ async function page() {
         const shot = async (name) => { const { result } = await send('Page.captureScreenshot', { format: 'png' }); if (result?.data) writeFileSync(path.join(said, `${name}.png`), Buffer.from(result.data, 'base64')); };
         return { run, until, shot, close: () => socket.close() };
       }
-    } catch { /* the window is still opening */ }
+    } catch (error) { last = `${error.message} ${error.cause?.code ?? ''}`; } // the window is still opening
     await wait(500);
   }
-  throw new Error('the page never opened');
+  throw new Error(`the page never opened (${last}). Windows: ${await hand('windows')}`);
 }
 const file = async (name, ms = 20000) => { const at = path.join(saves, name); for (const end = Date.now() + ms; Date.now() < end; await wait(300)) if (existsSync(at) && statSync(at).size > 800) { await wait(500); return readFileSync(at); } return null; };
 
@@ -60,7 +63,7 @@ try {
   spawn('notepad.exe', [path.join(desk, 'Guests.txt')], { detached: true, stdio: 'ignore' });
   spawn('explorer.exe', [desk], { detached: true, stdio: 'ignore' });
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
-  spawn(edge, ['--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(said, 'edge')}`, '--new-window', `file:///${path.resolve('tests/form.html').replaceAll('\\', '/')}`], { detached: true, stdio: 'ignore' });
+  spawn(edge, ['--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(scratch, 'edge')}`, '--new-window', `file:///${path.resolve('tests/form.html').replaceAll('\\', '/')}`], { detached: true, stdio: 'ignore' });
   await wait(7000);
   say(`        windows: ${await hand('windows')}`);
 
