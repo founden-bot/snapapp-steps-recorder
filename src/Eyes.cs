@@ -182,18 +182,22 @@ namespace SnapAppSteps
             if (Shell.Contains(kind)) return "";
             if (kind == "ApplicationFrameWindow") return Eyes.Clean(Native.TitleOf(root)); // a Store app: its window belongs to Windows, its title is its name
             if (known.TryGetValue(pid, out var name)) return name;
+            name = "";
             try
             {
-                using (var process = Process.GetProcessById((int)pid))
+                var exe = Native.PathOf(pid);
+                if (!string.IsNullOrEmpty(exe))
                 {
-                    var file = process.MainModule.FileVersionInfo;
-                    name = Path.GetFileName(file.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) ? "File Explorer" : CleanName(file.FileDescription);
+                    var file = FileVersionInfo.GetVersionInfo(exe);
+                    name = Path.GetFileName(exe).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) ? "File Explorer" : CleanName(file.FileDescription);
                     if (name == "" || name.Length > 40) name = CleanName(file.ProductName);
+                    if (name == "" || name.Length > 40) name = CleanName(Path.GetFileNameWithoutExtension(exe));
                     if (name.Length > 40) name = "";
                 }
             }
             catch (Exception) { name = ""; }
-            return known[pid] = name;
+            if (name != "") known[pid] = name;
+            return name;
         }
 
         /// <summary>A program name as a person calls it (Windows 11 Store Notepad puts "Notepad.exe" in FileDescription).</summary>
