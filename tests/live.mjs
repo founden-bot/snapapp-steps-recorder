@@ -65,6 +65,12 @@ try {
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
   spawn(edge, ['--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(scratch, 'edge')}`, '--new-window', `file:///${path.resolve('tests/form.html').replaceAll('\\', '/')}`], { detached: true, stdio: 'ignore' });
   await wait(7000);
+  // Windows 11 Store Notepad can take longer to cold-start on Arm64; wait for it before placing Edge in front.
+  for (let i = 0; i < 20; i++) {
+    const w = await hand('windows');
+    if (/Guests/i.test(w) && /Front desk booking/i.test(w) && /desk/i.test(w)) break;
+    await wait(1000);
+  }
   say(`        windows: ${await hand('windows')}`);
 
   start();
@@ -102,6 +108,7 @@ try {
   await wait(1500);
   await hand('shot', path.join(said, 'screen-4-dialog.png'));
   await act('click', '', '^Cancel$', 'Button', /^(Notepad: )?Click “Cancel”$/);
+  await hand('place', 'Front desk booking|Saved', 60, 20, 860, 640); await wait(500);
   await act('click', 'Front desk booking|Saved', '^All bookings$', 'Hyperlink', /^Microsoft Edge: Click “All bookings”$/);
   say(`        ${did.length} actions done`);
   const done = await find('', '^Done$');
@@ -130,10 +137,14 @@ try {
   await app.run(`document.getElementById('pro-first').click()`);
   const web = String(await file('Take a booking.html'));
   is((web.match(/<h3>/g) ?? []).length === 10 && web.includes('data:image/jpeg') && web.includes('Made with SnapApp'), 'the first ten steps as a web page');
-  await app.run(`document.getElementById('word').click(); await new Promise((r) => setTimeout(r, 400)); document.getElementById('pro-first').click()`);
+  await app.run(`document.getElementById('word').click()`);
+  await app.until(`document.getElementById('pro-window').open`);
+  await app.run(`document.getElementById('pro-first').click()`);
   const word = await file('Take a booking.docx');
   is(word?.subarray(0, 2).toString() === 'PK', `as a Word file, ${word?.length} bytes`);
-  await app.run(`document.getElementById('pdf').click(); await new Promise((r) => setTimeout(r, 400)); document.getElementById('pro-first').click()`);
+  await app.run(`document.getElementById('pdf').click()`);
+  await app.until(`document.getElementById('pro-window').open`);
+  await app.run(`document.getElementById('pro-first').click()`);
   const pdf = await file('Take a booking.pdf');
   is(pdf?.subarray(0, 5).toString() === '%PDF-', `as a PDF, ${pdf?.length} bytes`);
 
