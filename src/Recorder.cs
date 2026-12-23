@@ -107,6 +107,8 @@ namespace SnapAppSteps
             var seen = eyes.Clicked(mouse.pt, 110);
             queue.Add(() =>
             {
+                // Off the hook thread: if UIA was still waking up on a cold app (e.g. first click in Edge), give it a moment more.
+                if (seen.Label == "" && seen.Box == null) seen = eyes.Clicked(mouse.pt, 400);
                 double In(double value, int from) => Math.Round((value - from) / scale, 1);
                 double[] box = null;
                 if (seen.Box is Native.RECT b)
