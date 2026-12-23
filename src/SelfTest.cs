@@ -23,6 +23,8 @@ namespace SnapAppSteps
             Is("one line", Eyes.Clean("  Two\r\n lines "), "Two lines");
             Is("a long one is cut", Eyes.Clean(new string('a', 90)).Length, 58);
             Is("nothing", Eyes.Clean(null), "");
+            Is("program exe suffix goes", Programs.CleanName("Notepad.exe"), "Notepad");
+            Is("program name stays", Programs.CleanName("Microsoft Edge"), "Microsoft Edge");
 
             var have = new[] { "en", "de", "pt_BR", "pt_PT", "zh_CN", "zh_TW", "no" }.ToList();
             foreach (var (culture, want) in new[] { ("de-AT", "de"), ("pt-BR", "pt_BR"), ("pt-PT", "pt_PT"), ("zh-Hant-TW", "zh_TW"), ("zh-TW", "zh_TW"), ("zh-CN", "zh_CN"), ("nb-NO", "no"), ("ar-SA", "en"), ("en-GB", "en") })
