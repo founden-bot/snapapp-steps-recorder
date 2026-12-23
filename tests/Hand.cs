@@ -9,14 +9,15 @@ using System.Windows.Forms;
 /// <summary>A person's hand for the live test: real mouse clicks and keys on a real desktop. One command a line, one answer a line.</summary>
 internal static class Hand
 {
-    [StructLayout(LayoutKind.Sequential)] private struct INPUT { public int type; public int dx, dy; public uint data, flags, time; public IntPtr extra; public long pad; }
+    [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT { public int dx, dy; public uint data, flags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)] private struct INPUT { public int type; public MOUSEINPUT mi; }
     [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
-    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr hwnd, int x, int y, int w, int h, bool paint);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int how);
 
-    private static void Mouse(params uint[] flags) { foreach (var f in flags) { var i = new[] { new INPUT { type = 0, flags = f } }; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(35); } }
+    private static void Mouse(params uint[] flags) { foreach (var f in flags) { var i = new[] { new INPUT { type = 0, mi = new MOUSEINPUT { flags = f } } }; if (SendInput(1, i, Marshal.SizeOf(typeof(INPUT))) == 0) Console.Error.WriteLine("SendInput failed: " + Marshal.GetLastWin32Error()); Thread.Sleep(35); } }
     private static void Go(int x, int y) { var from = Cursor.Position; for (int i = 1; i <= 12; i++) { SetCursorPos(from.X + (x - from.X) * i / 12, from.Y + (y - from.Y) * i / 12); Thread.Sleep(12); } Mouse(1); Thread.Sleep(260); }
 
     private static AutomationElement Window(string title)
@@ -51,7 +52,7 @@ internal static class Hand
                                 foreach (AutomationElement e in w.FindAll(TreeScope.Descendants, Condition.TrueCondition))
                                     try
                                     {
-                                        var n = e.Current; if (!Regex.IsMatch(n.Name ?? "", c[3]) || n.IsOffscreen || n.BoundingRectangle.IsEmpty || (c.Length > 4 && n.ControlType.ProgrammaticName != "ControlType." + c[4])) continue;
+                                        var n = e.Current; if (!Regex.IsMatch(n.Name ?? "", c[3], RegexOptions.IgnoreCase) || n.IsOffscreen || n.BoundingRectangle.IsEmpty || (c.Length > 4 && n.ControlType.ProgrammaticName != "ControlType." + c[4])) continue;
                                         var r = n.BoundingRectangle; answer = (int)(r.X + r.Width / 2) + "\t" + (int)(r.Y + r.Height / 2) + "\t" + n.ControlType.ProgrammaticName + "\t" + n.Name; break;
                                     }
                                     catch (Exception) { }
