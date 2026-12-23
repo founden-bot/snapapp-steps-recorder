@@ -187,13 +187,21 @@ namespace SnapAppSteps
                 using (var process = Process.GetProcessById((int)pid))
                 {
                     var file = process.MainModule.FileVersionInfo;
-                    name = Path.GetFileName(file.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) ? "File Explorer" : (file.FileDescription ?? "").Trim();
-                    if (name == "" || name.Length > 40) name = (file.ProductName ?? "").Trim();
+                    name = Path.GetFileName(file.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) ? "File Explorer" : CleanName(file.FileDescription);
+                    if (name == "" || name.Length > 40) name = CleanName(file.ProductName);
                     if (name.Length > 40) name = "";
                 }
             }
             catch (Exception) { name = ""; }
             return known[pid] = name;
+        }
+
+        /// <summary>A program name as a person calls it (Windows 11 Store Notepad puts "Notepad.exe" in FileDescription).</summary>
+        internal static string CleanName(string raw)
+        {
+            var name = (raw ?? "").Trim();
+            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4).Trim();
+            return name;
         }
     }
 }
