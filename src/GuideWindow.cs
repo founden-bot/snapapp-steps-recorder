@@ -19,7 +19,7 @@ namespace SnapAppSteps
     /// </summary>
     internal sealed class GuideWindow : Form
     {
-        /// <summary>Set by tests/live.mjs alone: the folder files are saved in without asking.</summary>
+        /// <summary>Set by tests/live.mjs alone: the folder files are saved in without asking. With it, SNAPAPP_STEPS_BROWSER lets the test read the page.</summary>
         private const string TestSaves = "SNAPAPP_STEPS_SAVE";
         private const string Origin = "https://steps.snapapp.example", Site = "https://snapapp.im";
         private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.White };
@@ -50,7 +50,7 @@ namespace SnapAppSteps
 
         private async Task Open()
         {
-            var options = new CoreWebView2EnvironmentOptions { Language = Words.Language.Replace('_', '-') };
+            var options = new CoreWebView2EnvironmentOptions { Language = Words.Language.Replace('_', '-'), AdditionalBrowserArguments = Environment.GetEnvironmentVariable(TestSaves) == null ? null : Environment.GetEnvironmentVariable("SNAPAPP_STEPS_BROWSER") };
             var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Log.Folder, "Browser"), options);
             await view.EnsureCoreWebView2Async(environment);
             var web = view.CoreWebView2;

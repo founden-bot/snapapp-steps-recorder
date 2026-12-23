@@ -28,7 +28,7 @@ const press = async (how, window, name, type) => { const at = await find(window,
 
 // ---------- the app and its page ----------
 const PORT = 9333;
-const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: 'en-US', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
+const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: 'en-US', SNAPAPP_STEPS_BROWSER: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
 const exe = path.join(appFolder, 'SnapApp Steps Recorder.exe');
 const start = (...args) => spawn(exe, args, { env, stdio: 'ignore' });
 async function page() {
