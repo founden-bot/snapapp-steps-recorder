@@ -47,8 +47,21 @@ namespace SnapAppSteps
 
         [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
         [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool QueryFullProcessImageName(IntPtr process, int flags, System.Text.StringBuilder text, ref int size);
         [DllImport("advapi32.dll")] private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
         [DllImport("advapi32.dll")] private static extern bool GetTokenInformation(IntPtr token, int kind, out int value, int size, out int needed);
+
+        public static string PathOf(uint pid)
+        {
+            var process = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION: works across x64/Arm64 and Store sandboxes
+            if (process == IntPtr.Zero) return null;
+            try
+            {
+                var text = new System.Text.StringBuilder(1024); int size = text.Capacity;
+                return QueryFullProcessImageName(process, 0, text, ref size) ? text.ToString() : null;
+            }
+            finally { CloseHandle(process); }
+        }
 
         public static MONITORINFO MonitorAt(POINT p, out double scale)
         {
