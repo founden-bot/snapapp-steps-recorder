@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "description": "Offline Windows Steps Recorder (psr.exe) alternative that turns every click in any Windows program into a numbered PDF, Word or HTML guide.",
+  "homepage": "https://snapapp.im/steps-recorder-windows",
+  "license": {
+    "identifier": "Proprietary",
+    "url": "https://snapapp.im/legal/terms"
+  },
+  "url": "https://github.com/founden-bot/snapapp-steps-recorder/releases/download/v1.0.0/SnapApp-Steps-Recorder-Setup-1.0.0.exe",
+  "hash": "051728168be0a40bb8355ad3a094924a8d6aa56f01684d7c061a3d89f63e323f",
+  "innosetup": true,
+  "shortcuts": [
+    [
+      "SnapApp Steps Recorder.exe",
+      "SnapApp Steps Recorder"
+    ]
+  ],
+  "checkver": {
+    "github": "https://github.com/founden-bot/snapapp-steps-recorder"
+  },
+  "autoupdate": {
+    "url": "https://github.com/founden-bot/snapapp-steps-recorder/releases/download/v$version/SnapApp-Steps-Recorder-Setup-$version.exe"
+  }
+}
