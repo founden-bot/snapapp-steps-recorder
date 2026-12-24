@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Microsoft Store edition: the same files as the download, installed and updated by the Store, which also signs it.
+     scripts/store-package.ps1 fills in the {…} parts. The name, the identity and the publisher are the ones Partner Center gives the product. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+  <Identity Name="{identity}" Publisher="{publisher}" Version="{version}.0" ProcessorArchitecture="neutral" />
+  <Properties>
+    <DisplayName>{name}</DisplayName>
+    <PublisherDisplayName>{company}</PublisherDisplayName>
+    <Description>Turns your clicks into a numbered guide with a picture of every step.</Description>
+    <Logo>images\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    {languages}
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="SnapApp Steps Recorder.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="{name}" Description="Turns your clicks into a numbered guide with a picture of every step." BackgroundColor="transparent" Square150x150Logo="images\Square150x150Logo.png" Square44x44Logo="images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="images\Wide310x150Logo.png" Square310x310Logo="images\Square310x310Logo.png" Square71x71Logo="images\Square71x71Logo.png" ShortName="Steps Recorder" />
+        <uap:SplashScreen Image="images\SplashScreen.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

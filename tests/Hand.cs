@@ -17,6 +17,17 @@ internal static class Hand
     [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr hwnd, int x, int y, int w, int h, bool paint);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int how);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplaySettings(string device, int mode, ref DEVMODE dm);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern int GetPackageFullName(IntPtr process, ref int length, System.Text.StringBuilder name);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] private struct DEVMODE
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string device; public short spec, driver, size, extra; public int fields, x, y, orientation, output; public short color, duplex, yres, tt, collate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string form; public short logPixels; public int bits, width, height, flags, frequency, icm, intent, media, dither, r1, r2, panW, panH;
+    }
+    [ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] private interface IActivate { [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint pid); }
+    [ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")] private class Activate { }
+
     private static void Mouse(params uint[] flags) { foreach (var f in flags) { var i = new[] { new INPUT { type = 0, mi = new MOUSEINPUT { flags = f } } }; if (SendInput(1, i, Marshal.SizeOf(typeof(INPUT))) == 0) Console.Error.WriteLine("SendInput failed: " + Marshal.GetLastWin32Error()); Thread.Sleep(35); } }
     private static void Go(int x, int y) { var from = Cursor.Position; for (int i = 1; i <= 12; i++) { SetCursorPos(from.X + (x - from.X) * i / 12, from.Y + (y - from.Y) * i / 12); Thread.Sleep(12); } Mouse(1); Thread.Sleep(260); }
 
@@ -42,6 +53,15 @@ internal static class Hand
                     case "click": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4); break;
                     case "right": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(8, 16); break;
                     case "double": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4, 2, 4); break;
+                    case "display": // display <w> <h>
+                        var dm = new DEVMODE(); dm.size = (short)Marshal.SizeOf(typeof(DEVMODE)); EnumDisplaySettings(null, -1, ref dm);
+                        dm.width = int.Parse(c[1]); dm.height = int.Parse(c[2]); dm.fields = 0x80000 | 0x100000; answer = ChangeDisplaySettings(ref dm, 0).ToString(); break;
+                    case "activate": // activate <application id> <arguments>
+                        answer = ((IActivate)new Activate()).ActivateApplication(c[1], c.Length > 2 ? c[2] : "", 0, out uint pid).ToString("x") + " " + pid; break;
+                    case "identity": // identity <process name>: its package, or none
+                        answer = "none"; foreach (var one in System.Diagnostics.Process.GetProcessesByName(c[1])) { int n = 256; var full = new System.Text.StringBuilder(n); if (GetPackageFullName(one.Handle, ref n, full) == 0) answer = full.ToString(); }
+                        break;
+                    case "move": Go(int.Parse(c[1]), int.Parse(c[2])); break;
                     case "keys": SendKeys.SendWait(c[1]); break;
                     case "find": // find <ms> <window> <name> [type]
                         var until = DateTime.Now.AddMilliseconds(int.Parse(c[1])); answer = "none";

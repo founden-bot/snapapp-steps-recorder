@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       os: { description: "Which machines record", default: '["windows-2025", "windows-11-arm"]' }
+      pictures: { description: "Take the listings' pictures too", type: boolean, default: false }
 permissions:
   contents: write
 env:
@@ -37,11 +38,14 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
           & $iscc /Q "/DAppVersion=$env:V" installer/steps.iss
           if ($LASTEXITCODE) { exit 1 }
+      - name: Store package
+        shell: powershell
+        run: scripts/store-package.ps1 $env:V
       - shell: bash
         run: |
           sed -i 's/\r$//' scripts/release.sh
-          (cd out && 7z a -bso0 kit.zip app hand ../tests)
-          bash scripts/release.sh out/SnapApp-Steps-Recorder-Setup-*.exe out/kit.zip out/rules.txt
+          (cd out && 7z a -bso0 kit.zip app hand ../tests && 7z a -bso0 store-test.zip ./store/test.msix ./store/test.cer)
+          bash scripts/release.sh out/SnapApp-Steps-Recorder-Setup-*.exe out/store/SnapApp-Steps-Recorder-*.msix out/store-test.zip out/kit.zip out/rules.txt
   live:
     needs: build
     strategy: { fail-fast: false, matrix: { os: "${{ fromJSON(inputs.os) }}" } }
@@ -74,3 +78,72 @@ jobs:
         run: |
           mv said "said-${{ matrix.os }}" && 7z a -bso0 "said-${{ matrix.os }}.zip" "said-${{ matrix.os }}"
           gh release upload "$TAG" "said-${{ matrix.os }}.zip" --clobber
+  # The package as the Store installs it: the same task, recorded by the installed app, started the way the Start menu does.
+  store:
+    needs: build
+    strategy: { fail-fast: false, matrix: { os: "${{ fromJSON(inputs.os) }}" } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p kit.zip -p store-test.zip && 7z x -bso0 kit.zip
+      - shell: pwsh
+        run: |
+          7z x -bso0 store-test.zip -ostore
+          Import-Certificate store/test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          powershell -NoProfile -Command "Add-AppxPackage store/test.msix; Get-AppxPackage *SnapAppStepsRecorder* | Format-List Name, Version, Architecture, InstallLocation, PackageFamilyName, Status"
+          $p = powershell -NoProfile -Command "`$p = Get-AppxPackage *SnapAppStepsRecorder*; `$p.PackageFamilyName; `$p.InstallLocation"
+          $here = (Get-Location).Path; New-Item scratch/home, said/files -ItemType Directory -Force | Out-Null
+          $set = @{ SNAPAPP_STEPS_HOME = "$here\scratch\home"; SNAPAPP_STEPS_SAVE = "$here\said\files"; SNAPAPP_STEPS_LANGUAGE = 'en-US'; SNAPAPP_STEPS_BROWSER = '--remote-debugging-port=9333 --remote-allow-origins=*' }
+          foreach ($k in $set.Keys) { [Environment]::SetEnvironmentVariable($k, $set[$k], 'User') }
+          $env:STEPS_AUMID = "$($p[0])!App"
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/live.mjs',('"' + $p[1] + '"'),'hand/hand.exe','said' -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: |
+          mv said "said-store-${{ matrix.os }}" && 7z a -bso0 "said-store-${{ matrix.os }}.zip" "said-store-${{ matrix.os }}"
+          gh release upload "$TAG" "said-store-${{ matrix.os }}.zip" --clobber
+  # Microsoft's own certification kit, the checks a package meets when it is handed in.
+  certify:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p store-test.zip
+      - shell: pwsh
+        run: |
+          7z x -bso0 store-test.zip -ostore
+          Import-Certificate store/test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Import-Certificate store/test.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $kit = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'
+          & $kit reset | Out-Null
+          & $kit test -appxpackagepath "$PWD\store\test.msix" -reportoutputpath "$PWD\certification.xml" | Select-Object -Last 3
+          $r = [xml](Get-Content certification.xml -Raw)
+          "OVERALL $($r.REPORT.OVERALL_RESULT)"
+          $r.SelectNodes('//TEST') | ForEach-Object { "$($_.RESULT.InnerText)`t$($_.NAME)`t$($_.OPTIONAL)"; if ($_.RESULT.InnerText -ne 'PASS') { $_.SelectNodes('MESSAGES/MESSAGE') | ForEach-Object { "        $($_.TEXT)" } } }
+      - if: always()
+        shell: bash
+        run: gh release upload "$TAG" certification.xml --clobber
+  pictures:
+    if: inputs.pictures
+    needs: build
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p kit.zip && 7z x -bso0 kit.zip
+      - shell: pwsh
+        run: |
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/pictures.mjs','app','hand/hand.exe','pictures' -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: 7z a -bso0 pictures.zip pictures && gh release upload "$TAG" pictures.zip --clobber

@@ -1,61 +1,10 @@
 // The app on a real PC: records real clicks in Notepad, File Explorer and Microsoft Edge, and checks the guide it makes,
 // its files, its Pro window and that it is still there after a restart. Run by .github/workflows/build.yml.
 //   node tests/live.mjs <app folder> <hand.exe> <folder for the report>
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
-import { createInterface } from 'node:readline';
+import { spawn } from 'node:child_process';
+import { writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-
-const [appFolder, handFile, said] = process.argv.slice(2).map((p) => path.resolve(p));
-const saves = path.join(said, 'files'), scratch = path.join(said, '..', 'scratch'), home = path.join(scratch, 'home'), desk = path.join(scratch, 'desk');
-for (const folder of [said, saves, home, desk]) mkdirSync(folder, { recursive: true });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let wrong = 0;
-const lines = [];
-const say = (line) => { lines.push(line); console.log(line); writeFileSync(path.join(said, 'live.txt'), lines.join('\n')); };
-const is = (right, what) => { if (!right) wrong++; say(`${right ? 'ok      ' : 'WRONG   '}${what}`); };
-
-// ---------- the hand ----------
-const handRun = spawn(handFile, [], { stdio: ['pipe', 'pipe', 'inherit'] });
-const answers = createInterface({ input: handRun.stdout })[Symbol.asyncIterator]();
-const hand = async (...command) => { handRun.stdin.write(`${command.join('\t')}\n`); return (await answers.next()).value; };
-const find = async (window, name, type, ms = 9000) => {
-  const found = (await hand('find', ms, window, name, ...(type ? [type] : []))).split('\t');
-  if (found[0] === 'none' || found.length < 2) { say(`        not found: ${window} / ${name}: ${found.join(' ')}`); return null; }
-  return { x: found[0], y: found[1], name: found[3] };
-};
-const press = async (how, window, name, type) => { const at = await find(window, name, type); if (at) { await hand(how, at.x, at.y); await wait(900); } return Boolean(at); };
-
-// ---------- the app and its page ----------
-const PORT = 9333;
-const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: 'en-US', SNAPAPP_STEPS_BROWSER: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
-const exe = path.join(appFolder, 'SnapApp Steps Recorder.exe');
-const start = (...args) => spawn(exe, args, { env, stdio: 'ignore' });
-async function page() {
-  let last = '';
-  for (let i = 0; i < 80; i++) {
-    try {
-      const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-      last = `pages: ${targets.map((one) => `${one.type} ${one.url}`).join(', ')}`;
-      const target = targets.find((one) => one.url.includes('guide.html'));
-      if (target) {
-        const socket = new WebSocket(target.webSocketDebuggerUrl);
-        await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
-        let id = 0; const open = new Map();
-        socket.onmessage = ({ data }) => { const m = JSON.parse(data); if (m.method === 'Runtime.exceptionThrown') say(`WRONG   page error: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`); open.get(m.id)?.(m); open.delete(m.id); };
-        const send = (method, params = {}) => new Promise((resolve) => { open.set(++id, resolve); socket.send(JSON.stringify({ id, method, params })); });
-        await send('Runtime.enable'); await send('Page.enable');
-        const run = async (code) => { const { result } = await send('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true, userGesture: true }); if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'page'); return result?.result?.value; };
-        const until = async (code, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(150)) { try { if (await run(`return ${code}`)) return true; } catch { /* not yet */ } } return false; };
-        const shot = async (name) => { const { result } = await send('Page.captureScreenshot', { format: 'png' }); if (result?.data) writeFileSync(path.join(said, `${name}.png`), Buffer.from(result.data, 'base64')); };
-        return { run, until, shot, close: () => socket.close() };
-      }
-    } catch (error) { last = `${error.message} ${error.cause?.code ?? ''}`; } // the window is still opening
-    await wait(500);
-  }
-  throw new Error(`the page never opened (${last}). Windows: ${await hand('windows')}`);
-}
-const file = async (name, ms = 20000) => { const at = path.join(saves, name); for (const end = Date.now() + ms; Date.now() < end; await wait(300)) if (existsSync(at) && statSync(at).size > 800) { await wait(500); return readFileSync(at); } return null; };
+import { said, saves, scratch, home, desk, wait, now, say, is, handRun, hand, find, press, start, quit, page, file } from './pc.mjs';
 
 try {
   writeFileSync(path.join(desk, 'Rates 2027.txt'), 'Single 90\r\nDouble 120\r\n');
@@ -73,8 +22,9 @@ try {
   }
   say(`        windows: ${await hand('windows')}`);
 
-  start();
+  await start();
   let app = await page();
+  if (process.env.STEPS_AUMID) is(/^\S+_\S+$/.test(await hand('identity', 'SnapApp Steps Recorder')), `runs as the installed package ${await hand('identity', 'SnapApp Steps Recorder')}`);
   is(await app.until(`document.body.dataset.view === 'library'`), 'opens on the guides');
   is((await app.run(`return document.getElementById('library-title').textContent`)) === 'Make your first guide', 'says how to begin');
   await wait(600); await app.shot('page-1-start');
@@ -157,20 +107,19 @@ try {
   app.close();
 
   // Closed and opened again, straight into a recording that is finished by opening the app once more.
-  execFileSync(exe, ['--quit'], { env });
-  await wait(1500);
-  start('--record');
+  await quit();
+  await start('--record');
   app = await page();
   is(await find('', '^Done$'), 'starts recording at once when asked to');
-  await wait(600); start();
+  await wait(600); await start();
   is(await app.until(`document.body.dataset.view === 'library' && document.querySelectorAll('#list li').length === 1`), 'opening it again ends the recording; the guide of before is still there');
   await wait(600); await app.shot('page-5-guides');
   app.close();
-  execFileSync(exe, ['--quit'], { env });
-} catch (error) { wrong++; say(`WRONG   stopped: ${error.stack}`); await hand('shot', path.join(said, 'screen-9-stopped.png')); }
+  await quit();
+} catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await hand('shot', path.join(said, 'screen-9-stopped.png')); }
 const log = path.join(home, 'log.txt');
 say(`        log: ${existsSync(log) ? readFileSync(log, 'utf8').trim().replaceAll('\n', '\n        ') : 'nothing'}`);
 say(`        files: ${readdirSync(saves).join(', ')}`);
-say(wrong ? `${wrong} WRONG` : 'ALL RIGHT');
+say(now.wrong ? `${now.wrong} WRONG` : 'ALL RIGHT');
 handRun.kill();
-process.exit(wrong ? 1 : 0);
+process.exit(now.wrong ? 1 : 0);
