@@ -103,12 +103,13 @@ namespace SnapAppSteps
             if (again) { if (button == Native.WM_LBUTTONDOWN) queue.Add(() => found(new Step { Again = true })); return; }
 
             var screen = Native.MonitorAt(mouse.pt, out double scale).rcMonitor;
+            var question = eyes.Ask(mouse.pt);
             var picture = Picture(screen);
-            var seen = eyes.Clicked(mouse.pt, 110);
+            question.Done.Wait(110); // the click waits no longer than this
+            int released = Environment.TickCount;
             queue.Add(() =>
             {
-                // Off the hook thread: if UIA was still waking up on a cold app (e.g. first click in Edge), give it a moment more.
-                if (seen.Label == "" && seen.Box == null) seen = eyes.Clicked(mouse.pt, 400);
+                var seen = Eyes.Answer(question, released, () => Native.WindowFromPoint(mouse.pt) == window);
                 double In(double value, int from) => Math.Round((value - from) / scale, 1);
                 double[] box = null;
                 if (seen.Box is Native.RECT b)

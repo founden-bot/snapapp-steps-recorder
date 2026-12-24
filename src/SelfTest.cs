@@ -23,6 +23,16 @@ namespace SnapAppSteps
             Is("one line", Eyes.Clean("  Two\r\n lines "), "Two lines");
             Is("a long one is cut", Eyes.Clean(new string('a', 90)).Length, 58);
             Is("nothing", Eyes.Clean(null), "");
+
+            // Which answer names a click that went on to its program at 1000.
+            string Named(Seen before, Seen now, bool same) { var q = new Question { Before = before, Answer = now }; q.Done.Set(); return Eyes.Answer(q, 1000, () => same).Label; }
+            Seen At(string label, int until) => new Seen { Label = label, When = until - 40, Until = until };
+            Is("the look at the click names it", Named(At("Rest", 800), At("File", 990), true), "File");
+            Is("a menu that opened since does not", Named(At("File", 1100), At("Close", 1200), true), "File");
+            Is("nor does another window", Named(null, At("Yes", 1200), false), "");
+            Is("a late name of the same window does", Named(null, At("Guest name", 1200), true), "Guest name");
+            Is("a nameless look falls back on the one before", Named(At("Save", 800), At("", 990), true), "Save");
+            Is("no answer at all is a bare place", Named(null, null, true), "");
             Is("program exe suffix goes", Programs.CleanName("Notepad.exe"), "Notepad");
             Is("program name stays", Programs.CleanName("Microsoft Edge"), "Microsoft Edge");
 

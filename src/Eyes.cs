@@ -14,7 +14,17 @@ namespace SnapAppSteps
         public string Kind = "spot", Label = "";
         public Native.RECT? Box;
         public Native.POINT At;
-        public int When;
+        /// <summary>When Windows was asked, and when it had answered.</summary>
+        public int When, Until;
+    }
+
+    /// <summary>What stands where someone just clicked: asked at the click, answered by the thread that looks.</summary>
+    internal sealed class Question
+    {
+        public Native.POINT At;
+        /// <summary>What was seen there while the pointer rested, before the click; and what the look at the click itself found.</summary>
+        public Seen Before, Answer;
+        public readonly ManualResetEventSlim Done = new ManualResetEventSlim();
     }
 
     /// <summary>
@@ -29,8 +39,6 @@ namespace SnapAppSteps
             RadioButton = 50013, TabItem = 50019, Text = 50020, TreeItem = 50024, DataItem = 50029, Document = 50030, SplitButton = 50031, Header = 50034, HeaderItem = 50035;
         private static readonly HashSet<int> Pressed = new HashSet<int> { Button, Hyperlink, ListItem, MenuItem, TabItem, TreeItem, DataItem, SplitButton, HeaderItem };
         private static readonly HashSet<int> Rows = new HashSet<int> { ListItem, DataItem, TreeItem };
-
-        private sealed class Question { public Native.POINT At; public Seen Answer; public readonly ManualResetEventSlim Done = new ManualResetEventSlim(); }
 
         private readonly object door = new object();
         private readonly AutoResetEvent asked = new AutoResetEvent(false);
@@ -76,17 +84,29 @@ namespace SnapAppSteps
         /// <summary>The pointer moved here: looked at once it rests, so the answer is ready when the click comes.</summary>
         public void Moved(Native.POINT at) { lock (door) rest = at; asked.Set(); }
 
-        /// <summary>What was clicked: an answer from now when Windows gives one in time, or what stood there a moment ago.</summary>
-        public Seen Clicked(Native.POINT at, int patience)
+        /// <summary>Someone clicks here: asks at once what it is.</summary>
+        public Question Ask(Native.POINT at)
         {
             var question = new Question { At = at };
             lock (door) { click = question; rest = null; }
             asked.Set();
-            question.Done.Wait(patience);
-            var now = question.Answer; var before = last;
-            bool known = before != null && Math.Abs(before.At.X - at.X) < 4 && Math.Abs(before.At.Y - at.Y) < 4 && unchecked(Environment.TickCount - before.When) < 4000;
-            if (now != null && (now.Label != "" || !known || before.Label == "")) return now;
-            return known ? before : now ?? new Seen { At = at };
+            return question;
+        }
+
+        /// <summary>
+        /// What was clicked. A name from before the click reached the program wins: a menu that opened since, or a page that
+        /// changed, would give the name of something else. A later answer counts only while the same window is there.
+        /// </summary>
+        /// <param name="released">When the click went on to the program.</param>
+        public static Seen Answer(Question question, int released, Func<bool> sameWindow)
+        {
+            question.Done.Wait(400);
+            Seen now = question.Answer, before = question.Before;
+            bool inTime = now != null && unchecked(now.Until - released) <= 0;
+            if (inTime && now.Label != "") return now;
+            if (before != null && before.Label != "") return before;
+            if (now != null && (inTime || sameWindow())) return now;
+            return before ?? new Seen { At = question.At };
         }
 
         public void Dispose() { over = true; asked.Set(); }
@@ -116,6 +136,8 @@ namespace SnapAppSteps
                 lock (door) { question = click; click = null; at = rest; }
                 if (question != null)
                 {
+                    var before = last;
+                    if (before != null && Math.Abs(before.At.X - question.At.X) < 4 && Math.Abs(before.At.Y - question.At.Y) < 4 && unchecked(Environment.TickCount - before.When) < 4000) question.Before = before;
                     question.Answer = Look(uia, wanted, walker, question.At);
                     question.Done.Set();
                     continue;
@@ -130,6 +152,7 @@ namespace SnapAppSteps
 
         private static Seen Look(IUIAutomation uia, IUIAutomationCacheRequest wanted, IUIAutomationTreeWalker walker, Native.POINT at)
         {
+            int when = Environment.TickCount;
             try
             {
                 var leaf = uia.ElementFromPointBuildCache(new tagPOINT { x = at.X, y = at.Y }, wanted);
@@ -137,10 +160,18 @@ namespace SnapAppSteps
                 var chain = new List<IUIAutomationElement> { leaf };
                 for (var up = leaf; chain.Count < 6; chain.Add(up)) { up = walker.GetParentElementBuildCache(up, wanted); if (up == null) break; }
                 var seen = Say(chain);
-                seen.At = at; seen.When = Environment.TickCount;
+                if (seen.Kind == "press" && Covers(seen.Box, at)) seen = new Seen(); // the see-through layer an open menu lays over its window, called a button named Close
+                seen.At = at; seen.When = when; seen.Until = Environment.TickCount;
                 return seen;
             }
             catch (Exception) { return null; } // the program did not answer, or the element is gone
+        }
+
+        /// <summary>Whether this is most of its window: no button is.</summary>
+        private static bool Covers(Native.RECT? box, Native.POINT at)
+        {
+            if (!(box is Native.RECT b) || !Native.GetWindowRect(Native.GetAncestor(Native.WindowFromPoint(at), Native.GA_ROOT), out var window)) return false;
+            return (double)b.Width * b.Height > 0.6 * window.Width * window.Height && b.Width > 500 && b.Height > 300;
         }
 
         private static Seen Say(List<IUIAutomationElement> chain)

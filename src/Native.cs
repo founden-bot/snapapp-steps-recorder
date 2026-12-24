@@ -75,6 +75,7 @@ namespace SnapAppSteps
         private delegate bool EnumProc(IntPtr hwnd, IntPtr extra);
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc each, IntPtr extra);
         [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumProc each, IntPtr extra);
+        [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
 
         /// <summary>The visible windows of other programs that show web pages: the page itself where it has a window of its own, else the whole window.</summary>
