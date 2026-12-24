@@ -100,13 +100,13 @@ namespace SnapAppSteps
         /// <param name="released">When the click went on to the program.</param>
         public static Seen Answer(Question question, int released, Func<bool> sameWindow)
         {
-            question.Done.Wait(400);
+            question.Done.Wait(2500); // the step's picture is already taken, so nobody waits here
             Seen now = question.Answer, before = question.Before;
-            bool inTime = now != null && unchecked(now.Until - released) <= 0;
-            if (inTime && now.Label != "") return now;
-            if (before != null && before.Label != "") return before;
-            if (now != null && (inTime || sameWindow())) return now;
-            return before ?? new Seen { At = question.At };
+            bool Good(Seen seen) => seen != null && (unchecked(seen.Until - released) <= 0 || sameWindow());
+            if (now != null && now.Label != "" && unchecked(now.Until - released) <= 0) return now;
+            if (Good(before) && before.Label != "") return before;
+            if (Good(now)) return now;
+            return Good(before) ? before : new Seen { At = question.At };
         }
 
         public void Dispose() { over = true; asked.Set(); }
@@ -119,7 +119,7 @@ namespace SnapAppSteps
             try
             {
                 uia = new CUIAutomation8();
-                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 700; patient.TransactionTimeout = 700; }
+                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 1500; patient.TransactionTimeout = 1500; // a slow PC: the click itself never waits for this }
                 wanted = uia.CreateCacheRequest();
                 foreach (var property in new[] { Name, ControlType, Rectangle, HelpText, Framework }) wanted.AddProperty(property);
                 walker = uia.ControlViewWalker;

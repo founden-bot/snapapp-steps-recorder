@@ -28,7 +28,9 @@ namespace SnapAppSteps
             string Named(Seen before, Seen now, bool same) { var q = new Question { Before = before, Answer = now }; q.Done.Set(); return Eyes.Answer(q, 1000, () => same).Label; }
             Seen At(string label, int until) => new Seen { Label = label, When = until - 40, Until = until };
             Is("the look at the click names it", Named(At("Rest", 800), At("File", 990), true), "File");
-            Is("a menu that opened since does not", Named(At("File", 1100), At("Close", 1200), true), "File");
+            Is("a menu that opened since does not", Named(At("File", 990), At("Close", 1200), true), "File");
+            Is("nor on a slow PC", Named(At("File", 1100), At("Close", 1200), true), "File");
+            Is("a dialog that opened since names nothing", Named(At("Cancel", 1100), At("Cancel", 1200), false), "");
             Is("nor does another window", Named(null, At("Yes", 1200), false), "");
             Is("a late name of the same window does", Named(null, At("Guest name", 1200), true), "Guest name");
             Is("a nameless look falls back on the one before", Named(At("Save", 800), At("", 990), true), "Save");

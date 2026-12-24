@@ -8,12 +8,12 @@ import { said, saves, wait, now, say, hand, handRun, find, press, start, quit, p
 
 const shot = async (name) => { await wait(900); await hand('shot', path.join(said, `${name}.png`)); };
 const app = 'SnapApp Steps Recorder', settings = '^Settings$', dialog = '^Add Printer$';
-const full = [0, 0, 1920, 1080];
+const full = [-11, 0, 1942, 1091]; // the whole screen, without the window's see-through edge
 try {
   say(`        display: ${await hand('display', 1920, 1080)}, 150 %: ${await hand('scale', 2)}`);
   await wait(3000);
-  spawn('explorer.exe', ['ms-settings:bluetooth'], { detached: true, stdio: 'ignore' });
-  await find(settings, '^Printers & scanners', undefined, 40000);
+  spawn('explorer.exe', ['ms-settings:'], { detached: true, stdio: 'ignore' });
+  await find(settings, '^Bluetooth & devices$', undefined, 40000);
   await start();
   const guide = await page();
   is(await guide.until(`document.body.dataset.view === 'library'`), 'opens');
@@ -24,6 +24,8 @@ try {
   await guide.run(`document.getElementById('record').click()`);
   is(await find('', '^Done$', undefined, 9000), 'the bar is there');
   await wait(900);
+  is(await press('click', settings, '^Bluetooth & devices$'), 'Bluetooth & devices');
+  await wait(1800);
   is(await press('click', settings, '^Printers & scanners'), 'Printers & scanners');
   await wait(1800);
   is(await press('click', settings, '^(Add device|Add a printer or scanner)$', 'Button'), 'Add device');
@@ -44,7 +46,7 @@ try {
   say(`        ${JSON.stringify(await guide.run(`return [...document.querySelectorAll('.step textarea')].map((a) => a.value)`))}`);
   await hand('move', 1900, 700); await wait(900);
   await shot('3-guide');
-  for (const step of [1, 2, 3, 4]) { await guide.run(`document.querySelectorAll('.step')[${step}]?.scrollIntoView({ block: 'center' })`); await shot(`4-step-${step + 1}`); }
+  for (const step of [1, 2, 3, 4, 5]) { await guide.run(`document.querySelectorAll('.step')[${step}]?.scrollIntoView({ block: 'center' })`); await shot(`4-step-${step + 1}`); }
   await guide.run(`document.getElementById('pdf').click()`); await wait(5000);
   const pdf = readdirSync(saves).find((name) => name.endsWith('.pdf'));
   is(pdf, `the PDF: ${pdf}`);
