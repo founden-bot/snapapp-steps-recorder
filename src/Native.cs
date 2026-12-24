@@ -72,6 +72,30 @@ namespace SnapAppSteps
             return info;
         }
 
+        private delegate bool EnumProc(IntPtr hwnd, IntPtr extra);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc each, IntPtr extra);
+        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumProc each, IntPtr extra);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+
+        /// <summary>The visible windows of other programs that show web pages: the page itself where it has a window of its own, else the whole window.</summary>
+        public static System.Collections.Generic.List<IntPtr> PageWindows()
+        {
+            var found = new System.Collections.Generic.List<IntPtr>();
+            uint self = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+            EnumWindows((top, _) =>
+            {
+                if (!IsWindowVisible(top)) return true;
+                GetWindowThreadProcessId(top, out uint pid);
+                if (pid == self) return true;
+                int before = found.Count;
+                EnumChildWindows(top, (child, __) => { if (IsWindowVisible(child) && ClassOf(child) == "Chrome_RenderWidgetHostHWND") found.Add(child); return true; }, IntPtr.Zero);
+                var kind = ClassOf(top);
+                if (kind.StartsWith("Chrome_WidgetWin_") || kind == "MozillaWindowClass") { if (found.Count == before) found.Add(top); }
+                return found.Count < 24;
+            }, IntPtr.Zero);
+            return found;
+        }
+
         public static string ClassOf(IntPtr hwnd) { var s = new System.Text.StringBuilder(256); GetClassName(hwnd, s, 256); return s.ToString(); }
         public static string TitleOf(IntPtr hwnd) { var s = new System.Text.StringBuilder(512); GetWindowText(hwnd, s, 512); return s.ToString(); }
 

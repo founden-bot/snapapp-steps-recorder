@@ -25,12 +25,12 @@ try {
   await wait(1800);
   is(await press('click', settings, '^Printers & scanners'), 'Printers & scanners');
   await wait(1800);
-  const add = await find(settings, '^Add device$');
+  const add = await find(settings, '^(Add device|Add a printer or scanner)$', 'Button');
   if (add) { await hand('move', add.x, add.y); await shot('2-recording'); }
-  is(await press('click', settings, '^Add device$'), 'Add device');
-  await wait(4000);
-  say(`        ${(await hand('tree', settings)).slice(0, 2500)}`);
-  is(await press('click', settings, '^(Add manually|Add a new device manually)$') || await press('click', settings, '^Refresh$'), 'Add manually');
+  is(await press('click', settings, '^(Add device|Add a printer or scanner)$', 'Button'), 'Add device');
+  const byHand = await find(settings, '^(Add manually|Add a new device manually)$', undefined, 40000); // it shows once the search for printers has found none
+  if (byHand) await hand('click', byHand.x, byHand.y);
+  is(byHand, 'Add manually');
   await wait(2500);
   await shot('3-last');
   await hand('keys', '{ESC}'); await wait(700);

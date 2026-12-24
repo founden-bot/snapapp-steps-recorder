@@ -45,6 +45,37 @@ namespace SnapAppSteps
             thread = new Thread(Watch) { IsBackground = true, Name = "eyes" };
             thread.SetApartmentState(ApartmentState.MTA);
             thread.Start();
+            var waking = new Thread(Wake) { IsBackground = true, Name = "wake" };
+            waking.SetApartmentState(ApartmentState.MTA);
+            waking.Start();
+        }
+
+        /// <summary>
+        /// A browser, and every program built on one, keeps no names until the first question, and needs a moment to make
+        /// them: that question is put to the pages that are open when the recording starts, so the first click has its name.
+        /// </summary>
+        private void Wake()
+        {
+            try
+            {
+                var uia = new CUIAutomation8();
+                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 1500; patient.TransactionTimeout = 1500; }
+                var wanted = uia.CreateCacheRequest();
+                foreach (var property in new[] { Name, ControlType }) wanted.AddProperty(property);
+                var page = uia.CreatePropertyCondition(ControlType, Document);
+                foreach (var window in Native.PageWindows())
+                {
+                    if (over) return;
+                    try
+                    {
+                        var root = uia.ElementFromHandleBuildCache(window, wanted);
+                        var words = root?.FindFirstBuildCache(TreeScope.TreeScope_Subtree, page, wanted);
+                        if (words != null) uia.ControlViewWalker.GetFirstChildElementBuildCache(words, wanted);
+                    }
+                    catch (Exception) { } // closed meanwhile, or busy: its first click asks again
+                }
+            }
+            catch (Exception e) { Log.Write("wake: " + e.GetType().Name); }
         }
 
         /// <summary>The pointer moved here: looked at once it rests, so the answer is ready when the click comes.</summary>
