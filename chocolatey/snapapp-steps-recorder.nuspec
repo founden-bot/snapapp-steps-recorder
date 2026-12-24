@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>snapapp-steps-recorder</id>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packageSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder</packageSourceUrl>
     <owners>O-mega Enterprise, Inc.</owners>
     <title>SnapApp Steps Recorder</title>
@@ -18,7 +18,7 @@
     <tags>steps-recorder psr screenshots documentation how-to sop guides pdf docx offline</tags>
     <summary>Offline Windows Steps Recorder (psr.exe) alternative that turns every click into a numbered PDF, Word or HTML guide.</summary>
     <description>SnapApp Steps Recorder for Windows turns every mouse click in any Windows program into a numbered step with a screenshot from just before the click, a frame around the clicked control, and a label read from Windows UI Automation. No keyboard hook, no account, nothing uploaded, and no administrator rights required. Free up to 10 steps per guide; unlimited with SnapApp Pro.</description>
-    <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.0</releaseNotes>
+    <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.1</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

@@ -2,7 +2,7 @@
 // Nothing is drawn or put together: the clicks are real clicks in Windows' own Settings, and the guide is what the app made.
 //   node tests/pictures.mjs <app folder> <hand.exe> <folder for the pictures>
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { said, saves, wait, now, say, hand, handRun, find, press, start, quit, page, is } from './pc.mjs';
 
@@ -44,15 +44,17 @@ try {
   await hand('place', app, ...full); await wait(900);
   await guide.run(`const title = document.getElementById('title'); title.value = 'Set up the office printer'; title.dispatchEvent(new Event('input')); document.activeElement.blur()`);
   say(`        ${JSON.stringify(await guide.run(`return [...document.querySelectorAll('.step textarea')].map((a) => a.value)`))}`);
-  await hand('move', 1900, 700); await wait(900);
+  await guide.run(`[...document.querySelector('.step').querySelectorAll('button')].find((b) => b.textContent === 'Delete step').click()`); // it shows this test PC's own name
+  await hand('move', 1900, 700); await wait(8000); // its Undo note is gone by then
   await shot('3-guide');
-  for (const step of [1, 2, 3, 4, 5]) { await guide.run(`document.querySelectorAll('.step')[${step}]?.scrollIntoView({ block: 'center' })`); await shot(`4-step-${step + 1}`); }
+  for (const step of [1, 2, 3, 4]) { await guide.run(`document.querySelectorAll('.step')[${step}]?.scrollIntoView({ block: 'center' })`); await shot(`4-step-${step + 1}`); }
   await guide.run(`document.getElementById('pdf').click()`); await wait(5000);
   const pdf = readdirSync(saves).find((name) => name.endsWith('.pdf'));
   is(pdf, `the PDF: ${pdf}`);
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
-  spawn(edge, ['--no-first-run', '--new-window', path.join(saves, pdf)], { detached: true, stdio: 'ignore' });
-  await wait(7000); await hand('place', 'office printer', ...full); await shot('5-pdf');
+  const shown = `C:\\Guides\\${pdf}`; mkdirSync('C:\\Guides', { recursive: true }); copyFileSync(path.join(saves, pdf), shown);
+  spawn(edge, ['--no-first-run', '--new-window', shown], { detached: true, stdio: 'ignore' });
+  await wait(9000); await hand('place', 'office printer', ...full); await wait(9000); await shot('5-pdf');
   guide.close(); await quit();
 } catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await shot('9-stopped'); }
 await hand('taskbar', 'on');
