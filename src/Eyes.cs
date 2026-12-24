@@ -46,7 +46,7 @@ namespace SnapAppSteps
         private Question click;
         private Native.POINT? rest;
         private Seen last;
-        private volatile bool over;
+        private volatile bool over, blind;
 
         public Eyes()
         {
@@ -90,6 +90,7 @@ namespace SnapAppSteps
             var question = new Question { At = at };
             lock (door) { click = question; rest = null; }
             asked.Set();
+            if (blind) question.Done.Set(); // Windows gives no names here
             return question;
         }
 
@@ -119,12 +120,12 @@ namespace SnapAppSteps
             try
             {
                 uia = new CUIAutomation8();
-                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 1500; patient.TransactionTimeout = 1500; // a slow PC: the click itself never waits for this }
+                if (uia is IUIAutomation2 patient) { patient.ConnectionTimeout = 1500; patient.TransactionTimeout = 1500; } // a slow PC; the click itself never waits for this
                 wanted = uia.CreateCacheRequest();
                 foreach (var property in new[] { Name, ControlType, Rectangle, HelpText, Framework }) wanted.AddProperty(property);
                 walker = uia.ControlViewWalker;
             }
-            catch (Exception e) { Log.Write("names: " + e.GetType().Name); return; }
+            catch (Exception e) { Log.Write("names: " + e.GetType().Name); blind = true; lock (door) click?.Done.Set(); return; }
             var waking = new Thread(() => Wake(uia)) { IsBackground = true, Name = "wake" }; // beside the clicks: a busy page answers late
             waking.SetApartmentState(ApartmentState.MTA);
             waking.Start();
