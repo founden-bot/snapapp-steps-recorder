@@ -14,19 +14,19 @@ Go through a task once on Windows 10 or 11 and get a numbered, screenshot-annota
   ```
 - **No-install browser version (locked-down work PCs)**: [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder) (Edge, Chrome, Firefox)
 
-Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), localized in 22 languages. No administrator privileges, no account, and nothing is uploaded.
+Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), in 22 languages. No administrator privileges, no account, and nothing is uploaded.
 
 ## How it compares to `psr.exe` and other replacements
 
 | Feature | Windows `psr.exe` (Deprecated) | Microsoft Snipping Tool | Cloud SOP Tools (Scribe / Tango) | SnapApp Steps Recorder |
 | :--- | :--- | :--- | :--- | :--- |
-| Output format | `.mht` (ZIP/HTML) | MP4 video only | Cloud links (PDF/Word paid monthly) | Local PDF, Word (`.docx`), single HTML, clipboard |
-| Click-to-step capture | Yes | No (video only) | Yes | Yes (UI Automation button names) |
+| Output format | `.mht` (ZIP/HTML) | Screenshots and video | Cloud links (PDF on paid plans) | Local PDF, Word (`.docx`), single HTML, clipboard |
+| Click-to-step capture | Yes | No | Yes (desktop programs on paid plans) | Yes (UI Automation button names) |
 | Offline / zero upload | Yes | Yes | No (uploads screens) | Yes (100% local, no account) |
 | Keyboard logging | None | N/A | Varies | **None (no keyboard hook)** |
-| Built-in redaction | No | Manual video edit | Paid tier | Yes (baked into exported images) |
+| Built-in redaction | No | On screenshots | Paid tier | Yes (baked into exported images) |
 | Works without admin rights | Built-in | Built-in | Browser extension | Yes (per-user `%LOCALAPPDATA%` install) |
-| Price | Being removed | Free | $22-$25/month | Free up to 10 steps; Pro one-time ($19.99) |
+| Price | Being removed | Free | $22-$25 a month for one person, billed yearly | Free up to 10 steps; Pro one-time ($19.99) |
 
 ## What it does
 
@@ -36,7 +36,7 @@ Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), localized in 22 lang
 - **Export anywhere**: save as PDF, Word (`.docx`), or a single self-contained HTML file, or copy the guide straight into email or a ticket.
 - **Free up to 10 steps per guide**, as many guides as you like. Unlimited guide length comes with SnapApp Pro (one-time license, also covers SnapApp for Mac and browser extensions).
 
-## Verify what the app watches (open source inspection)
+## Verify what the app watches
 
 The full source is published here so IT teams and individual users can audit what the recorder touches:
 
