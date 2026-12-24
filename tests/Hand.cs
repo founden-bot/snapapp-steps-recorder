@@ -19,6 +19,8 @@ internal static class Hand
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplaySettings(string device, int mode, ref DEVMODE dm);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+    [DllImport("user32.dll")] private static extern bool SystemParametersInfo(int what, int n, IntPtr data, int how);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string kind, string title);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern int GetPackageFullName(IntPtr process, ref int length, System.Text.StringBuilder name);
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] private struct DEVMODE
     {
@@ -56,6 +58,10 @@ internal static class Hand
                     case "display": // display <w> <h>
                         var dm = new DEVMODE(); dm.size = (short)Marshal.SizeOf(typeof(DEVMODE)); EnumDisplaySettings(null, -1, ref dm);
                         dm.width = int.Parse(c[1]); dm.height = int.Parse(c[2]); dm.fields = 0x80000 | 0x100000; answer = ChangeDisplaySettings(ref dm, 0).ToString(); break;
+                    case "scale": // scale <steps above 100 %>: 1 is 125 %, 2 is 150 %, as Settings > Display sets it
+                        answer = SystemParametersInfo(0x9F, int.Parse(c[1]), IntPtr.Zero, 1).ToString(); break;
+                    case "taskbar": // taskbar off|on
+                        answer = ShowWindow(FindWindow("Shell_TrayWnd", null), c[1] == "off" ? 0 : 5).ToString(); break;
                     case "activate": // activate <application id> <arguments>
                         answer = ((IActivate)new Activate()).ActivateApplication(c[1], c.Length > 2 ? c[2] : "", 0, out uint pid).ToString("x") + " " + pid; break;
                     case "identity": // identity <process name>: its package, or none

@@ -141,6 +141,7 @@ jobs:
         run: |
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
           foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
+          Set-LocalUser -Name $env:USERNAME -FullName 'Front desk'
           $p = Start-Process node -ArgumentList 'tests/pictures.mjs','app','hand/hand.exe','pictures' -PassThru -NoNewWindow
           if (-not $p.WaitForExit(300000)) { $p.Kill(); 'took too long'; exit 1 }
           exit $p.ExitCode

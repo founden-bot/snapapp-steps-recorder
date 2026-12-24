@@ -1,0 +1,267 @@
+{
+ "_about": "The words of the Windows app's listings (Microsoft Store, download sites) that no other file holds: its name with Windows' own word for the tool in that language, what it does, and what stands in its place. scripts/listings.mjs puts them together with the app's own words and the extension's, and checks the Store's limits.",
+ "en": {
+  "name": "SnapApp: Steps Recorder",
+  "intro": "Go through a task once on your PC and get a numbered how-to guide you can send. Every click, in any program, becomes a step: a picture of the screen from just before the click, a frame around what you clicked, and a line such as Click “Save as”.",
+  "windows": "Microsoft no longer updates Windows’ own Steps Recorder (psr.exe) and will remove it. This app does that job, and its guides are ready to send.",
+  "features": [
+   "Records your clicks in any Windows program",
+   "Writes the name of the button into each step",
+   "Saves as PDF, Word or one web page",
+   "Covers private details for good before you send",
+   "Works offline, without an account"
+  ]
+ },
+ "de": {
+  "name": "SnapApp: Schrittaufzeichnung",
+  "intro": "Erledige eine Aufgabe einmal am PC und erhalte eine nummerierte Anleitung zum Verschicken. Jeder Klick, in jedem Programm, wird ein Schritt: ein Bild des Bildschirms kurz vor dem Klick, ein Rahmen um das, was du angeklickt hast, und eine Zeile wie Klicke auf „Speichern unter“.",
+  "windows": "Microsoft aktualisiert die Schrittaufzeichnung von Windows (psr.exe) nicht mehr und wird sie entfernen. Diese App übernimmt ihre Aufgabe, und die Anleitungen sind fertig zum Verschicken.",
+  "features": [
+   "Zeichnet Klicks in jedem Windows-Programm auf",
+   "Schreibt den Namen der Schaltfläche in jeden Schritt",
+   "Speichert als PDF, Word-Datei oder Webseite",
+   "Verdeckt private Details dauerhaft vor dem Verschicken",
+   "Funktioniert offline und ohne Konto"
+  ]
+ },
+ "fr": {
+  "name": "SnapApp : Enregistreur d’étapes",
+  "intro": "Faites une tâche une seule fois sur votre PC et obtenez un guide numéroté, prêt à envoyer. Chaque clic, dans n’importe quel programme, devient une étape : une image de l’écran juste avant le clic, un cadre autour de l’élément cliqué et une ligne comme Cliquez sur « Enregistrer sous ».",
+  "windows": "Microsoft ne met plus à jour l’Enregistreur d’étapes de Windows (psr.exe) et va le supprimer. Cette application prend le relais, avec des guides prêts à envoyer.",
+  "features": [
+   "Enregistre vos clics dans tous les programmes Windows",
+   "Écrit le nom du bouton dans chaque étape",
+   "Enregistre en PDF, en Word ou en page web",
+   "Masque définitivement les détails privés avant l’envoi",
+   "Fonctionne hors connexion et sans compte"
+  ]
+ },
+ "es": {
+  "name": "SnapApp: Grabadora de pasos",
+  "intro": "Haz una tarea una sola vez en tu PC y obtén una guía numerada lista para enviar. Cada clic, en cualquier programa, se convierte en un paso: una imagen de la pantalla justo antes del clic, un marco alrededor de lo que pulsaste y una línea como Haz clic en «Guardar como».",
+  "windows": "Microsoft ya no actualiza la Grabadora de pasos de Windows (psr.exe) y la eliminará. Esta aplicación hace ese trabajo, y sus guías están listas para enviar.",
+  "features": [
+   "Graba tus clics en cualquier programa de Windows",
+   "Escribe el nombre del botón en cada paso",
+   "Guarda en PDF, Word o una página web",
+   "Tapa para siempre los datos privados antes de enviar",
+   "Funciona sin conexión y sin cuenta"
+  ]
+ },
+ "it": {
+  "name": "SnapApp: Registrazione passaggi",
+  "intro": "Esegui un’attività una sola volta sul PC e ottieni una guida numerata pronta da inviare. Ogni clic, in qualsiasi programma, diventa un passaggio: un’immagine dello schermo di un attimo prima del clic, una cornice intorno a ciò che hai premuto e una riga come Fai clic su “Salva con nome”.",
+  "windows": "Microsoft non aggiorna più Registrazione passaggi di Windows (psr.exe) e la rimuoverà. Questa app fa lo stesso lavoro, e le guide sono pronte da inviare.",
+  "features": [
+   "Registra i clic in qualsiasi programma di Windows",
+   "Scrive il nome del pulsante in ogni passaggio",
+   "Salva in PDF, Word o pagina web",
+   "Copre per sempre i dettagli privati prima dell’invio",
+   "Funziona offline e senza account"
+  ]
+ },
+ "nl": {
+  "name": "SnapApp: Stappenbeschrijving",
+  "intro": "Doe een taak één keer op je pc en je hebt een genummerde handleiding om te versturen. Elke klik, in elk programma, wordt een stap: een afbeelding van het scherm van net voor de klik, een kader om wat je aanklikte en een regel zoals Klik op ‘Opslaan als’.",
+  "windows": "Microsoft werkt Stappenbeschrijving van Windows (psr.exe) niet meer bij en gaat het verwijderen. Deze app doet dat werk, en de handleidingen zijn klaar om te versturen.",
+  "features": [
+   "Legt je klikken vast in elk Windows-programma",
+   "Zet de naam van de knop in elke stap",
+   "Bewaart als pdf, Word-bestand of webpagina",
+   "Bedekt privégegevens voorgoed voordat je verstuurt",
+   "Werkt offline en zonder account"
+  ]
+ },
+ "pt_BR": {
+  "name": "SnapApp: Gravador de Passos",
+  "intro": "Faça uma tarefa uma única vez no PC e receba um guia numerado pronto para enviar. Cada clique, em qualquer programa, vira um passo: uma imagem da tela de um instante antes do clique, uma moldura em volta do que você clicou e uma linha como Clique em “Salvar como”.",
+  "windows": "A Microsoft não atualiza mais o Gravador de Passos do Windows (psr.exe) e vai removê-lo. Este aplicativo faz esse trabalho, e os guias já saem prontos para enviar.",
+  "features": [
+   "Grava seus cliques em qualquer programa do Windows",
+   "Escreve o nome do botão em cada passo",
+   "Salva em PDF, Word ou página da web",
+   "Cobre dados particulares de vez antes do envio",
+   "Funciona offline e sem conta"
+  ]
+ },
+ "pt_PT": {
+  "name": "SnapApp: Gravador de Passos",
+  "intro": "Faça uma tarefa uma única vez no PC e obtenha um guia numerado pronto a enviar. Cada clique, em qualquer programa, torna-se um passo: uma imagem do ecrã de um instante antes do clique, uma moldura à volta do que clicou e uma linha como Clique em “Guardar como”.",
+  "windows": "A Microsoft já não atualiza o Gravador de Passos do Windows (psr.exe) e vai removê-lo. Esta aplicação faz esse trabalho, e os guias ficam prontos a enviar.",
+  "features": [
+   "Grava os seus cliques em qualquer programa do Windows",
+   "Escreve o nome do botão em cada passo",
+   "Guarda em PDF, Word ou página Web",
+   "Tapa de vez os dados privados antes do envio",
+   "Funciona offline e sem conta"
+  ]
+ },
+ "pl": {
+  "name": "SnapApp: Rejestrator kroków",
+  "intro": "Wykonaj zadanie raz na komputerze i otrzymaj ponumerowaną instrukcję gotową do wysłania. Każde kliknięcie, w dowolnym programie, staje się krokiem: obraz ekranu tuż sprzed kliknięcia, ramka wokół klikniętego elementu i wiersz taki jak Kliknij „Zapisz jako”.",
+  "windows": "Microsoft nie rozwija już Rejestratora kroków w Windows (psr.exe) i go usunie. Ta aplikacja przejmuje jego zadanie, a instrukcje są gotowe do wysłania.",
+  "features": [
+   "Nagrywa kliknięcia w każdym programie Windows",
+   "Wpisuje nazwę przycisku do każdego kroku",
+   "Zapisuje jako PDF, Word lub stronę internetową",
+   "Trwale zakrywa prywatne dane przed wysłaniem",
+   "Działa bez internetu i bez konta"
+  ]
+ },
+ "cs": {
+  "name": "SnapApp: Záznam postupu",
+  "intro": "Udělejte úkol jednou na počítači a získejte číslovaný návod připravený k odeslání. Každé kliknutí v jakémkoli programu se stane krokem: obrázek obrazovky těsně před kliknutím, rámeček kolem toho, na co jste klikli, a řádek jako Klikněte na „Uložit jako“.",
+  "windows": "Microsoft už Záznam postupu ve Windows (psr.exe) neaktualizuje a odstraní ho. Tato aplikace dělá totéž a její návody jsou připravené k odeslání.",
+  "features": [
+   "Zaznamená kliknutí v každém programu ve Windows",
+   "Do každého kroku napíše název tlačítka",
+   "Uloží návod jako PDF, Word nebo webovou stránku",
+   "Před odesláním natrvalo zakryje soukromé údaje",
+   "Funguje offline a bez účtu"
+  ]
+ },
+ "hu": {
+  "name": "SnapApp: Lépésrögzítő",
+  "intro": "Végezzen el egy feladatot egyszer a számítógépén, és kész a számozott, elküldhető útmutató. Minden kattintás, bármely programban, egy lépés lesz: a képernyő képe közvetlenül a kattintás előttről, keret a megkattintott elem körül, és egy sor, például Kattintson ide: „Mentés másként”.",
+  "windows": "A Microsoft már nem frissíti a Windows Lépésrögzítőjét (psr.exe), és el fogja távolítani. Ez az alkalmazás elvégzi a feladatát, az útmutatók pedig rögtön elküldhetők.",
+  "features": [
+   "Bármely Windows-programban rögzíti a kattintásokat",
+   "Minden lépésbe beírja a gomb nevét",
+   "Mentés PDF-ként, Word-fájlként vagy weblapként",
+   "Küldés előtt végleg eltakarja a privát adatokat",
+   "Internet és fiók nélkül is működik"
+  ]
+ },
+ "tr": {
+  "name": "SnapApp: Adım Kaydedicisi",
+  "intro": "Bir işi bilgisayarınızda bir kez yapın, göndermeye hazır numaralı bir kılavuz alın. Herhangi bir programdaki her tıklama bir adım olur: tıklamadan hemen önceki ekranın resmi, tıkladığınız öğenin çevresinde bir çerçeve ve “Farklı kaydet” öğesine tıklayın gibi bir satır.",
+  "windows": "Microsoft, Windows'taki Adım Kaydedicisi'ni (psr.exe) artık güncellemiyor ve kaldıracak. Bu uygulama aynı işi yapar ve kılavuzları göndermeye hazırdır.",
+  "features": [
+   "Tüm Windows programlarındaki tıklamaları kaydeder",
+   "Her adıma düğmenin adını yazar",
+   "PDF, Word veya web sayfası olarak kaydeder",
+   "Göndermeden önce özel bilgileri kalıcı olarak örter",
+   "Çevrimdışı ve hesapsız çalışır"
+  ]
+ },
+ "sv": {
+  "name": "SnapApp: Stegregistrering",
+  "intro": "Gör en uppgift en gång på datorn och få en numrerad guide som är klar att skicka. Varje klick, i vilket program som helst, blir ett steg: en bild av skärmen från strax före klicket, en ram runt det du klickade på och en rad som Klicka på ”Spara som”.",
+  "windows": "Microsoft uppdaterar inte längre Stegregistrering i Windows (psr.exe) och kommer att ta bort det. Den här appen gör det jobbet, och guiderna är klara att skicka.",
+  "features": [
+   "Spelar in dina klick i alla Windows-program",
+   "Skriver knappens namn i varje steg",
+   "Sparar som PDF, Word-fil eller webbsida",
+   "Täcker privata uppgifter för gott innan du skickar",
+   "Fungerar offline och utan konto"
+  ]
+ },
+ "da": {
+  "name": "SnapApp: Trinoptager",
+  "intro": "Udfør en opgave én gang på din pc, og få en nummereret vejledning, der er klar til at sende. Hvert klik, i ethvert program, bliver til et trin: et billede af skærmen fra lige før klikket, en ramme om det, du klikkede på, og en linje som Klik på “Gem som”.",
+  "windows": "Microsoft opdaterer ikke længere Trinoptager i Windows (psr.exe) og vil fjerne den. Denne app gør det arbejde, og vejledningerne er klar til at sende.",
+  "features": [
+   "Optager dine klik i alle Windows-programmer",
+   "Skriver knappens navn i hvert trin",
+   "Gemmer som PDF, Word-fil eller webside",
+   "Dækker private oplysninger for altid før afsendelse",
+   "Virker offline og uden konto"
+  ]
+ },
+ "no": {
+  "name": "SnapApp: Trinnregistrering",
+  "intro": "Gjør en oppgave én gang på PC-en og få en nummerert veiledning som er klar til å sendes. Hvert klikk, i et hvilket som helst program, blir et trinn: et bilde av skjermen fra rett før klikket, en ramme rundt det du klikket på, og en linje som Klikk på «Lagre som».",
+  "windows": "Microsoft oppdaterer ikke lenger Trinnregistrering i Windows (psr.exe) og kommer til å fjerne det. Denne appen gjør den jobben, og veiledningene er klare til å sendes.",
+  "features": [
+   "Tar opp klikkene dine i alle Windows-programmer",
+   "Skriver navnet på knappen i hvert trinn",
+   "Lagrer som PDF, Word-fil eller nettside",
+   "Dekker private opplysninger for godt før du sender",
+   "Virker uten nett og uten konto"
+  ]
+ },
+ "fi": {
+  "name": "SnapApp: Vaiheiden tallennus",
+  "intro": "Tee tehtävä kerran tietokoneellasi, ja saat numeroidun ohjeen, joka on valmis lähetettäväksi. Jokaisesta napsautuksesta missä tahansa ohjelmassa tulee vaihe: kuva näytöstä juuri ennen napsautusta, kehys napsautetun kohdan ympärillä ja rivi kuten Napsauta ”Tallenna nimellä”.",
+  "windows": "Microsoft ei enää päivitä Windowsin omaa vaiheiden tallenninta (psr.exe) ja aikoo poistaa sen. Tämä sovellus tekee saman työn, ja ohjeet ovat valmiita lähetettäviksi.",
+  "features": [
+   "Tallentaa napsautukset kaikissa Windows-ohjelmissa",
+   "Kirjoittaa painikkeen nimen jokaiseen vaiheeseen",
+   "Tallentaa PDF-, Word- tai verkkosivutiedostoksi",
+   "Peittää yksityiset tiedot pysyvästi ennen lähetystä",
+   "Toimii ilman verkkoa ja ilman tiliä"
+  ]
+ },
+ "ru": {
+  "name": "SnapApp: Запись действий",
+  "intro": "Сделайте задачу один раз на компьютере и получите пронумерованную инструкцию, готовую к отправке. Каждый щелчок в любой программе становится шагом: снимок экрана за миг до щелчка, рамка вокруг нажатого элемента и строка вроде Нажмите «Сохранить как».",
+  "windows": "Microsoft больше не обновляет средство записи действий Windows (psr.exe) и удалит его. Это приложение делает ту же работу, а инструкции сразу готовы к отправке.",
+  "features": [
+   "Записывает щелчки в любой программе Windows",
+   "Пишет название кнопки в каждом шаге",
+   "Сохраняет в PDF, Word или веб-страницу",
+   "Навсегда закрывает личные данные перед отправкой",
+   "Работает без интернета и без учётной записи"
+  ]
+ },
+ "uk": {
+  "name": "SnapApp: Запис кроків",
+  "intro": "Виконайте завдання один раз на комп’ютері й отримайте пронумеровану інструкцію, готову до надсилання. Кожне клацання в будь-якій програмі стає кроком: знімок екрана за мить до клацання, рамка навколо натиснутого елемента і рядок на зразок Натисніть «Зберегти як».",
+  "windows": "Microsoft більше не оновлює засіб записування кроків Windows (psr.exe) і вилучить його. Ця програма робить ту саму роботу, а інструкції одразу готові до надсилання.",
+  "features": [
+   "Записує клацання в будь-якій програмі Windows",
+   "Пише назву кнопки в кожному кроці",
+   "Зберігає в PDF, Word або вебсторінку",
+   "Назавжди закриває приватні дані перед надсиланням",
+   "Працює без інтернету й без облікового запису"
+  ]
+ },
+ "ja": {
+  "name": "SnapApp: ステップ記録ツール",
+  "intro": "PCで作業を一度行うだけで、そのまま送れる番号付きの手順書ができます。どのプログラムでも、クリックするたびに1つのステップになります。クリック直前の画面の画像に、クリックした場所の枠と、「名前を付けて保存」をクリックといった説明文が付きます。",
+  "windows": "Microsoftは、Windows標準のステップ記録ツール（psr.exe）の更新を終了しており、今後削除する予定です。このアプリはその役割を引き継ぎ、すぐに送れる手順書を作ります。",
+  "features": [
+   "Windowsのどのプログラムでもクリックを記録",
+   "ボタンの名前を各ステップに自動で記入",
+   "PDF、Word、Webページとして保存",
+   "送る前に個人情報を完全に隠せる",
+   "オフラインで使え、アカウントは不要"
+  ]
+ },
+ "ko": {
+  "name": "SnapApp: 단계 레코더",
+  "intro": "PC에서 작업을 한 번만 하면 바로 보낼 수 있는 번호 매긴 가이드가 만들어집니다. 어떤 프로그램에서든 클릭할 때마다 한 단계가 됩니다. 클릭 직전의 화면 그림에 클릭한 곳의 테두리와 ‘다른 이름으로 저장’ 클릭 같은 설명이 함께 들어갑니다.",
+  "windows": "Microsoft는 Windows 단계 레코더(psr.exe)를 더 이상 업데이트하지 않으며 앞으로 제거할 예정입니다. 이 앱이 그 일을 대신하고, 바로 보낼 수 있는 가이드를 만들어 줍니다.",
+  "features": [
+   "모든 Windows 프로그램에서 클릭을 기록",
+   "각 단계에 버튼 이름을 자동으로 기록",
+   "PDF, Word 또는 웹 페이지로 저장",
+   "보내기 전에 개인 정보를 완전히 가림",
+   "인터넷과 계정 없이 사용 가능"
+  ]
+ },
+ "zh_CN": {
+  "name": "SnapApp：步骤记录器",
+  "intro": "在电脑上把任务做一遍，就能得到一份带编号、可以直接发送的教程。在任何程序里，每次点击都会变成一个步骤：点击前一刻的屏幕图片、点过的位置的方框，以及一行说明，例如点击“另存为”。",
+  "windows": "微软已停止更新 Windows 自带的步骤记录器（psr.exe），并将把它移除。这款应用接替它的工作，做好的教程可以直接发送。",
+  "features": [
+   "在任何 Windows 程序中录制点击",
+   "自动把按钮名称写进每一步",
+   "保存为 PDF、Word 或网页",
+   "发送前永久遮住隐私内容",
+   "可离线使用，无需账号"
+  ]
+ },
+ "zh_TW": {
+  "name": "SnapApp：步驟收錄程式",
+  "intro": "在電腦上把工作做一遍，就能得到一份附編號、可以直接傳送的教學。在任何程式裡，每次點按都會變成一個步驟：點按前一刻的螢幕圖片、按過位置的方框，以及一行說明，例如按一下「另存新檔」。",
+  "windows": "微軟已停止更新 Windows 內建的步驟收錄程式（psr.exe），並將把它移除。這款應用程式接手它的工作，做好的教學可以直接傳送。",
+  "features": [
+   "在任何 Windows 程式中記錄點按",
+   "自動把按鈕名稱寫進每個步驟",
+   "儲存為 PDF、Word 或網頁",
+   "傳送前永久遮住隱私內容",
+   "可離線使用，不需要帳號"
+  ]
+ }
+}
