@@ -1,0 +1,28 @@
+name: release
+# Makes a tested build the version people get: the installer of prerelease <build>, untouched, as release v<VERSION>.
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: "Its prerelease, like build-12", required: true }
+      sha256: { description: "The installer's SHA-256, as release.py printed it", required: true }
+      notes: { description: "What changed, for the people who use it", required: true }
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          BUILD: ${{ inputs.build }}
+          SHA: ${{ inputs.sha256 }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          v=$(tr -d '\r\n ' < VERSION); f="SnapApp-Steps-Recorder-Setup-$v.exe"
+          gh release download "$BUILD" -p "$f"
+          echo "$SHA  $f" | tee SHA256SUMS.txt | sha256sum -c -
+          printf '%s\n\n%s\n' "$NOTES" "**Download**: \`$f\`, for Windows 10 (1809) or later and Windows 11, x64 and Arm. No administrator and no account needed. SHA-256: \`$SHA\`" > notes.md
+          gh release create "v$v" "$f" SHA256SUMS.txt --title "SnapApp Steps Recorder $v" --notes-file notes.md --latest
