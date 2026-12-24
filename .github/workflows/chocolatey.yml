@@ -1,0 +1,30 @@
+name: chocolatey
+# Packs the Chocolatey package of the released version, installs it, starts the app, removes it, and puts the tested
+# .nupkg on that release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        run: |
+          choco pack chocolatey\snapapp-steps-recorder.nuspec --outputdirectory out; if ($LASTEXITCODE) { exit 1 }
+      - name: Install, start, remove
+        run: |
+          $v = (Get-Content VERSION).Trim(); $app = "$env:LOCALAPPDATA\Programs\SnapApp Steps Recorder\SnapApp Steps Recorder.exe"
+          choco install snapapp-steps-recorder --version $v --source "$PWD\out" -y --no-progress; if ($LASTEXITCODE) { exit 1 }
+          $got = (Get-Item $app).VersionInfo.FileVersion; "installed $got"; if (-not $got.StartsWith($v)) { throw "not $v" }
+          $run = Start-Process $app -PassThru; Start-Sleep 6; if ($run.HasExited) { throw "the app closed by itself: $($run.ExitCode)" }; "the app runs"
+          choco uninstall snapapp-steps-recorder -y; if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep 3; if (Test-Path $app) { throw "the app is still there after the uninstall" }; "removed whole"
+      - name: Put the package on the release
+        run: |
+          $v = (Get-Content VERSION).Trim(); gh release upload "v$v" "out\snapapp-steps-recorder.$v.nupkg" --clobber; if ($LASTEXITCODE) { exit 1 }

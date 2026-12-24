@@ -3,12 +3,12 @@
   <metadata>
     <id>snapapp-steps-recorder</id>
     <version>1.0.1</version>
-    <packageSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder</packageSourceUrl>
-    <owners>O-mega Enterprise, Inc.</owners>
+    <packageSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder/tree/main/chocolatey</packageSourceUrl>
+    <owners>snapapp</owners>
     <title>SnapApp Steps Recorder</title>
     <authors>O-mega Enterprise, Inc.</authors>
     <projectUrl>https://snapapp.im/steps-recorder-windows</projectUrl>
-    <iconUrl>https://snapapp.im/brand/icon.svg</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/founden-bot/snapapp-steps-recorder@main/docs/icon-256.png</iconUrl>
     <copyright>Copyright O-mega Enterprise, Inc. All rights reserved.</copyright>
     <licenseUrl>https://snapapp.im/legal/terms</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
@@ -16,8 +16,22 @@
     <docsUrl>https://snapapp.im/steps-recorder-windows</docsUrl>
     <bugTrackerUrl>https://github.com/founden-bot/snapapp-steps-recorder/issues</bugTrackerUrl>
     <tags>steps-recorder psr screenshots documentation how-to sop guides pdf docx offline</tags>
-    <summary>Offline Windows Steps Recorder (psr.exe) alternative that turns every click into a numbered PDF, Word or HTML guide.</summary>
-    <description>SnapApp Steps Recorder for Windows turns every mouse click in any Windows program into a numbered step with a screenshot from just before the click, a frame around the clicked control, and a label read from Windows UI Automation. No keyboard hook, no account, nothing uploaded, and no administrator rights required. Free up to 10 steps per guide; unlimited with SnapApp Pro.</description>
+    <summary>Turns every click into a numbered guide with pictures, saved as PDF, Word or a web page. A replacement for Windows' Steps Recorder (psr.exe).</summary>
+    <description><![CDATA[
+Do a task once and every click, in any Windows program, becomes a numbered step: a picture of the screen from just before the click, a frame around what you clicked, and a line such as *Click "Save as"*. It does the job of Windows' own Steps Recorder (psr.exe), which Microsoft has deprecated.
+
+## Features
+- Works in every desktop program and dialog, on Windows 10 (1809) or later and Windows 11, x64 and Arm64
+- Edit, move or delete steps, and cover private details in the pictures
+- Save the guide as a PDF, a Word file or one web page, or copy it into an email
+- Watches mouse clicks only while a recording runs, never the keyboard
+- Works offline, with no account; guides stay on the PC
+- 22 languages
+
+## Notes
+- Installs for the current user and needs no administrator.
+- Guides of up to 10 steps are free. Longer guides need SnapApp Pro, a paid upgrade.
+]]></description>
     <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.1</releaseNotes>
   </metadata>
   <files>
