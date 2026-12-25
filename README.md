@@ -13,6 +13,7 @@ Go through a task once on Windows 10 or 11 and get a numbered, screenshot-annota
   scoop install snapapp/snapapp-steps-recorder
   ```
 - **No-install browser version (locked-down work PCs)**: [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder) (Edge, Chrome, Firefox)
+- **Firefox Add-on (local browser step recorder)**: [SnapApp: Steps Recorder & Guide Maker on Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/snapapp-steps-recorder/)
 
 Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), in 22 languages. No administrator privileges, no account, and nothing is uploaded.
 
