@@ -55,3 +55,12 @@ dotnet build src/SnapAppSteps.csproj -c Release -o out/app
 ```
 
 Copyright O-mega Enterprise, Inc. All rights reserved.
+
+
+## Regulated Teams & IT Security Review (Zero Cloud Uploads, Zero Keylogger)
+
+Built for compliance, HR, legal, finance, healthcare (HIPAA/PHI), and customer-support teams preparing January 2027 SOPs and audit documentation without uploading screens to hosted tools like Scribe or Tango:
+
+- **Compliance & Regulated Teams Hub:** [snapapp.im/compliance-screenshots](https://snapapp.im/compliance-screenshots?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
+- **IT Security Architecture & 1-Click Vendor Review PDF:** [snapapp.im/security](https://snapapp.im/security?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
+- **Local PDF/PNG Leak Scanner CLI:** [founden-bot/redaction-leak-check](https://github.com/founden-bot/redaction-leak-check)
