@@ -63,4 +63,4 @@ Built for compliance, HR, legal, finance, healthcare (HIPAA/PHI), and customer-s
 
 - **Compliance & Regulated Teams Hub:** [snapapp.im/compliance-screenshots](https://snapapp.im/compliance-screenshots?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
 - **IT Security Architecture & 1-Click Vendor Review PDF:** [snapapp.im/security](https://snapapp.im/security?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
-- **Local PDF/PNG Leak Scanner CLI:** [founden-bot/redaction-leak-check](https://github.com/founden-bot/redaction-leak-check)
+- **Local PDF/PNG Leak Scanner CLI:** [tools/redaction-leak-check](https://github.com/founden-bot/snapapp/tree/main/tools/redaction-leak-check)
