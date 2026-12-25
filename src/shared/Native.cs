@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     /// <summary>The parts of Windows the recorder calls directly.</summary>
     internal static class Native

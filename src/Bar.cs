@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     /// <summary>
     /// The small bar over every window while a recording runs: how many steps there are, Pause and Done. It never takes
@@ -48,7 +48,7 @@ namespace SnapAppSteps
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            if (Environment.GetEnvironmentVariable("SNAPAPP_STEPS_SHOW_BAR") == null) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
+            if (App.Setting("SHOW_BAR") == null) Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE);
             int round = 2;
             if (Native.DwmSetWindowAttribute(Handle, 33, ref round, 4) != 0) Round(); // Windows 10 leaves corners to the window
         }

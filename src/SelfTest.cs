@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     /// <summary>The rules, checked on every build: `SnapApp Steps Recorder.exe --self-test report.txt` (exit code 0: all right).</summary>
     internal static class SelfTest

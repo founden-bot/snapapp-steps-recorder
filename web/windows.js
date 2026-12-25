@@ -3,6 +3,7 @@
 // records the clicks and tells them here; the guides stay in this app's own storage on this PC.
 import { putGuide, getGuide, putStep, dropGuide, guideSteps } from './store.js';
 import { t, stepText } from './words.js';
+import { throughApp } from './site.js';
 
 const host = window.chrome.webview;
 const language = new URLSearchParams(location.search).get('lang') || 'en';
@@ -32,18 +33,7 @@ Object.assign(window.chrome, {
 });
 window.print = () => host.postMessage({ t: 'pdf', name: document.title });
 
-// The site answers its own pages and its apps, not a page from another address, so the app asks for this one.
-const asked = new Map();
-const here = window.fetch.bind(window);
-window.fetch = (address, options) => {
-  const url = new URL(address, location.href);
-  if (url.origin === location.origin || url.protocol === 'blob:' || url.protocol === 'data:') return here(address, options);
-  return new Promise((resolve, reject) => {
-    const id = crypto.randomUUID();
-    asked.set(id, ({ status, body }) => (status ? resolve(new Response(status === 204 ? null : body, { status })) : reject(new TypeError('offline'))));
-    host.postMessage({ t: 'fetch', id, path: url.pathname, body: options?.body ?? null });
-  });
-};
+throughApp(host);
 
 // ---------- recording ----------
 let recording = null; // { id, order, count, app, last, begin }
@@ -94,8 +84,7 @@ async function stopped() {
 
 const doing = (work) => { saving = saving.then(work).catch((error) => console.error(error)); };
 host.addEventListener('message', ({ data }) => {
-  if (data.t === 'fetched') { asked.get(data.id)?.(data); asked.delete(data.id); }
-  else if (data.t === 'step') doing(() => recording && save(data));
+  if (data.t === 'step') doing(() => recording && save(data));
   else if (data.t === 'again') doing(() => recording && again());
   else if (data.t === 'stopped') doing(() => recording && stopped());
   else if (data.t === 'begin') start();

@@ -8,7 +8,7 @@ using System.Threading;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     /// <summary>One click, with the picture of the screen from just before it. Places are in the screen's own points, from its top left corner.</summary>
     internal sealed class Step

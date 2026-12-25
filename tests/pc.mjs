@@ -1,4 +1,4 @@
-// What the tests on a real PC share: a hand that clicks and types, the app, and its page.
+// What the tests on a real PC share, for both apps (SNAPAPP_APP says which): a hand that clicks and types, the app, and its page.
 //   hand.exe    real mouse clicks and keys (Hand.cs)
 //   STEPS_AUMID set: the app is the installed Store package, started the way the Start menu starts it. Its settings then
 //               come from the user's environment, where the workflow has put them.
@@ -10,6 +10,8 @@ import path from 'node:path';
 export const [appFolder, handFile, said] = process.argv.slice(2).map((p) => path.resolve(p));
 export const saves = path.join(said, 'files'), scratch = path.join(said, '..', 'scratch'), home = path.join(scratch, 'home'), desk = path.join(scratch, 'desk');
 for (const folder of [said, saves, home, desk]) mkdirSync(folder, { recursive: true });
+const { prefix, program, address } = process.env.SNAPAPP_APP === 'snip'
+  ? { prefix: 'SNAPAPP_SNIP_', program: 'SnapApp Snipping Tool.exe', address: 'snip.html' } : { prefix: 'SNAPAPP_STEPS_', program: 'SnapApp Steps Recorder.exe', address: 'guide.html' };
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const now = { wrong: 0 };
 const lines = [];
@@ -29,8 +31,8 @@ export const press = async (how, window, name, type) => { const at = await find(
 
 // ---------- the app and its page ----------
 const PORT = 9333;
-export const env = { ...process.env, SNAPAPP_STEPS_HOME: home, SNAPAPP_STEPS_SAVE: saves, SNAPAPP_STEPS_LANGUAGE: process.env.SNAPAPP_STEPS_LANGUAGE ?? 'en-US', SNAPAPP_STEPS_BROWSER: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
-export const exe = path.join(appFolder, 'SnapApp Steps Recorder.exe');
+export const env = { ...process.env, [`${prefix}HOME`]: home, [`${prefix}SAVE`]: saves, [`${prefix}LANGUAGE`]: process.env[`${prefix}LANGUAGE`] ?? 'en-US', [`${prefix}BROWSER`]: `--remote-debugging-port=${PORT} --remote-allow-origins=*` };
+export const exe = path.join(appFolder, program);
 const packaged = process.env.STEPS_AUMID;
 export const start = (...args) => (packaged ? hand('activate', packaged, args.join(' ')) : spawn(exe, args, { env, stdio: 'ignore' }));
 export const quit = async () => { if (packaged) await hand('activate', packaged, '--quit'); else execFileSync(exe, ['--quit'], { env }); await wait(1500); };
@@ -40,7 +42,7 @@ export async function page() {
     try {
       const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       last = `pages: ${targets.map((one) => `${one.type} ${one.url}`).join(', ')}`;
-      const target = targets.find((one) => one.url.includes('guide.html'));
+      const target = targets.find((one) => one.url.includes(address));
       if (target) {
         const socket = new WebSocket(target.webSocketDebuggerUrl);
         await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });

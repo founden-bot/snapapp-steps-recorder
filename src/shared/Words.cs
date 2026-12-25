@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     internal static class Json
     {
@@ -15,7 +15,7 @@ namespace SnapAppSteps
         public static string Text(Dictionary<string, object> from, string key) => from.TryGetValue(key, out var value) ? value as string : null;
     }
 
-    /// <summary>The recorder's words in the language of this Windows, from the same file the guide page reads (web/words.json).</summary>
+    /// <summary>The app's words in the language of this Windows, from the same file its page reads (web/words.json).</summary>
     internal static class Words
     {
         private static Dictionary<string, object> chosen, english;
@@ -25,7 +25,7 @@ namespace SnapAppSteps
         {
             var all = Json.Read(File.ReadAllText(Path.Combine(folder, "words.json")));
             english = (Dictionary<string, object>)all["en"];
-            var culture = Environment.GetEnvironmentVariable("SNAPAPP_STEPS_LANGUAGE") is string asked && asked != "" ? CultureInfo.GetCultureInfo(asked) : CultureInfo.CurrentUICulture;
+            var culture = App.Setting("LANGUAGE") is string asked && asked != "" ? CultureInfo.GetCultureInfo(asked) : CultureInfo.CurrentUICulture;
             Language = Pick(culture, all.Keys.ToList());
             chosen = (Dictionary<string, object>)all[Language];
         }
@@ -52,7 +52,7 @@ namespace SnapAppSteps
     internal static class Log
     {
         private static readonly object door = new object();
-        public static string Folder = Environment.GetEnvironmentVariable("SNAPAPP_STEPS_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SnapApp Steps Recorder");
+        public static string Folder = App.Setting("HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), App.Name);
 
         /// <summary>What went wrong, for this PC only: never a name, a click or a word from a guide.</summary>
         public static void Write(string line)

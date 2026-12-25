@@ -68,6 +68,21 @@ internal static class Hand
                         answer = "none"; foreach (var one in System.Diagnostics.Process.GetProcessesByName(c[1])) { int n = 256; var full = new System.Text.StringBuilder(n); if (GetPackageFullName(one.Handle, ref n, full) == 0) answer = full.ToString(); }
                         break;
                     case "move": Go(int.Parse(c[1]), int.Parse(c[2])); break;
+                    case "drag": // drag <x> <y> <to x> <to y>
+                        Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2); Go(int.Parse(c[3]), int.Parse(c[4])); Mouse(4); break;
+                    case "wheel": // wheel <notches>: up when positive
+                        SendInput(1, new[] { new INPUT { type = 0, mi = new MOUSEINPUT { flags = 0x0800, data = unchecked((uint)(120 * int.Parse(c[1]))) } } }, Marshal.SizeOf(typeof(INPUT))); break;
+                    case "clip": // clip [file]: what is in the clipboard, a picture into the file
+                        string held = "nothing"; var look = new Thread(() =>
+                        {
+                            try
+                            {
+                                if (Clipboard.ContainsText()) held = "text\t" + Clipboard.GetText().Replace("\r", "").Replace("\n", "\\n");
+                                else if (Clipboard.ContainsImage()) using (var picture = Clipboard.GetImage()) { held = "picture\t" + picture.Width + "\t" + picture.Height + "\t" + string.Join(",", Clipboard.GetDataObject().GetFormats(false)); if (c.Length > 1) picture.Save(c[1]); }
+                            }
+                            catch (Exception e) { held = "error " + e.Message; }
+                        });
+                        look.SetApartmentState(ApartmentState.STA); look.Start(); look.Join(); answer = held; break;
                     case "keys": SendKeys.SendWait(c[1]); break;
                     case "find": // find <ms> <window> <name> [type]
                         var until = DateTime.Now.AddMilliseconds(int.Parse(c[1])); answer = "none";

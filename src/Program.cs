@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     internal static class Program
     {

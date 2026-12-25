@@ -18,6 +18,18 @@ function frameOf(step) {
   return { x: left, y: top, w, h };
 }
 
+/**
+ * What a drag over a picture covers, in the step's own pixels: at least a whole line of text, so a drag along a line hides
+ * it instead of striking it through. Null while it is still a press. The rule is `covering` of ../../annotate/src/shapes.ts,
+ * written out here because the extension is made without a bundler.
+ */
+export function coverOf(from, to, step) {
+  if (Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) < 4) return null;
+  const line = Math.max(18, Math.max(step.w, step.h) / 50), w = Math.max(line, Math.abs(to.x - from.x)), h = Math.max(line, Math.abs(to.y - from.y));
+  const x = Math.max(0, (from.x + to.x - w) / 2), y = Math.max(0, (from.y + to.y - h) / 2);
+  return { x, y, w: Math.min(step.w, (from.x + to.x + w) / 2) - x, h: Math.min(step.h, (from.y + to.y + h) / 2) - y };
+}
+
 /** The part of the page a step shows, in the page's own pixels. */
 export function viewOf(step) {
   const whole = { x: 0, y: 0, w: step.w, h: step.h };

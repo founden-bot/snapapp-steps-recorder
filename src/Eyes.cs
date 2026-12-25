@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Interop.UIAutomationClient;
 
-namespace SnapAppSteps
+namespace SnapAppWindows
 {
     /// <summary>What stands under the pointer: its kind (the guide page's own words for one), its name and its place on the screen.</summary>
     internal sealed class Seen

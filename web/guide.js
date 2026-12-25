@@ -3,7 +3,7 @@
 // the browser's own print window, a Word document, one web page file, or a copy.
 import { allGuides, getGuide, putGuide, dropGuide, guideSteps, putStep, dropStep, stepCount } from './store.js';
 import { t, words, stepText } from './words.js';
-import { drawStep, viewOf } from './picture.js';
+import { coverOf, drawStep, viewOf } from './picture.js';
 import { wordDocument } from './docx.js';
 import { fileName, guideHtml, guidePage, guideText } from './files.js';
 import { hasPro, getPro, prices } from './pro.js';
@@ -131,9 +131,12 @@ function coverWith(step, frame) {
   const at = (event) => {
     const edge = frame.getBoundingClientRect(), view = viewOf(step);
     const part = (value, size) => Math.max(0, Math.min(1, value / size));
-    return { x: view.x + part(event.clientX - edge.left, edge.width) * view.w, y: view.y + part(event.clientY - edge.top, edge.height) * view.h, px: event.clientX - edge.left, py: event.clientY - edge.top };
+    return { x: view.x + part(event.clientX - edge.left, edge.width) * view.w, y: view.y + part(event.clientY - edge.top, edge.height) * view.h };
   };
-  const place = (a, b) => Object.assign(box.style, { left: `${Math.min(a.px, b.px)}px`, top: `${Math.min(a.py, b.py)}px`, width: `${Math.abs(a.px - b.px)}px`, height: `${Math.abs(a.py - b.py)}px` });
+  const place = (to) => {
+    const view = viewOf(step), cover = coverOf(from, to, step) ?? { ...from, w: 0, h: 0 };
+    Object.assign(box.style, { left: `${(cover.x - view.x) / view.w * 100}%`, top: `${(cover.y - view.y) / view.h * 100}%`, width: `${cover.w / view.w * 100}%`, height: `${cover.h / view.h * 100}%` });
+  };
   frame.addEventListener('pointerdown', (event) => {
     if (!frame.classList.contains('covering') || event.button !== 0) return;
     event.preventDefault();
@@ -141,15 +144,14 @@ function coverWith(step, frame) {
     from = at(event);
     box = make('i', { className: 'cover' });
     frame.append(box);
-    place(from, from);
+    place(from);
   });
-  frame.addEventListener('pointermove', (event) => { if (from) place(from, at(event)); });
+  frame.addEventListener('pointermove', (event) => { if (from) place(at(event)); });
   const finish = async (event) => {
     if (!from) return;
-    const to = at(event), start = from, drawn = box;
+    const cover = coverOf(from, at(event), step), drawn = box;
     from = box = null;
-    const cover = { x: Math.min(start.x, to.x), y: Math.min(start.y, to.y), w: Math.abs(start.x - to.x), h: Math.abs(start.y - to.y) };
-    if (event.type === 'pointerup' && cover.w > 3 && cover.h > 3) {
+    if (event.type === 'pointerup' && cover) {
       step.covers.push(cover);
       await putStep(step);
       await paint(step);

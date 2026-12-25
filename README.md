@@ -42,7 +42,7 @@ The full source is published here so IT teams and individual users can audit wha
 
 - `src/Recorder.cs`: installs a low-level mouse hook (`WH_MOUSE_LL`) only while recording is active, and unhooks immediately on Stop. There is **no keyboard hook** anywhere in the app.
 - `src/Eyes.cs`: queries Windows UI Automation for the control name and bounding box under the pointer. It reads control labels, never text typed into fields.
-- `src/Updater.cs`: checks `snapapp.im/download/steps-recorder-windows.json` once a day and installs only updates verified against SnapApp's RSA-SHA256 release key.
+- `src/shared/Updater.cs`: checks `snapapp.im/download/steps-recorder-windows.json` once a day and installs only updates verified against SnapApp's RSA-SHA256 release key.
 - `web/`: the local guide editor rendered in Windows' built-in WebView2 runtime.
 - `tests/live.mjs`: end-to-end automated Windows test recording real clicks across Notepad, File Explorer, and Microsoft Edge on both `windows-2025` (x64) and `windows-11-arm` (Arm64).
 
