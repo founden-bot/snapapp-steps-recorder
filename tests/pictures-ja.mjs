@@ -24,6 +24,8 @@ try {
   is(await guide.run(`return document.documentElement.lang`) === 'ja', 'in Japanese');
   await hand('taskbar', 'off'); await wait(800);
   await hand('place', app, ...full); await hand('move', 1900, 700); await shot('1-start');
+  // The test machine's own console would come to the front as the app steps aside.
+  execFileSync('powershell.exe', ['-NoProfile', '-Command', '(New-Object -ComObject Shell.Application).MinimizeAll()']); await wait(1200);
   await hand('place', orders, ...full); await wait(700); await hand('keys', '{ESC}'); await wait(700); // the start menu can come up as the taskbar goes
   await guide.run(`document.getElementById('record').click()`);
   is(await find('', `^${plain('完了')}$`, undefined, 9000), 'the bar is there'); await wait(900);
