@@ -22,30 +22,43 @@ foreach ($window in $uia::RootElement.FindAll('Children', [System.Windows.Automa
     try { [void]$window.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($uia::ControlTypeProperty, [System.Windows.Automation.ControlType]::Document))) } catch { }
 }
 
-"記録中です。画像の保存先: $folder"
-$n = 0; $was = $false
-while ($true) {
-    $down = [Mouse]::GetAsyncKeyState(1) -lt 0
-    if ($down -and -not $was) {
-        $n++; $at = [System.Windows.Forms.Cursor]::Position; $when = Get-Date
+# その場所にある部品の名前を、UI Automationに聞く。
+function Get-Part($at) {
+    try { $part = $uia::FromPoint((New-Object System.Windows.Point $at.X, $at.Y)).Current; @{ Name = $part.Name; Kind = $part.LocalizedControlType } }
+    catch { @{ Name = ''; Kind = '' } }
+}
 
-        # 1. 先に画像を撮る。画面が変わるのはボタンを離したあとなので、押した瞬間なら「押す前の画面」が残る。
+"記録中です。画像の保存先: $folder"
+$n = 0; $was = $false; $rest = $null; $part = $null
+while ($true) {
+    $state = [Mouse]::GetAsyncKeyState(1); $down = $state -lt 0
+    $at = [System.Windows.Forms.Cursor]::Position
+    if (-not $was -and ($down -or ($state -band 1))) {   # 下位ビットは「前回から今までに押された」。聞いている間の速いクリックも拾う
+        $n++; $when = Get-Date
+        if ($at -ne $rest) { $part = $null }
+
+        # 1. 画面を写す。画面が変わるのはボタンを離したあとなので、押した瞬間なら「押す前の画面」が残る。
         $area = [System.Windows.Forms.Screen]::FromPoint($at).Bounds
         $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
         $draw = [System.Drawing.Graphics]::FromImage($picture)
         $draw.CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+
+        # 2. 名前は、押す前に聞いておいたものを使う。押したあとに聞くと、画面が切り替わり、別の部品の名前になることがある。
+        if ($null -eq $part) { $part = Get-Part $at }
+
+        # 3. 時間のかかる保存は最後。
         $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::Red), 4
         $draw.DrawEllipse($pen, $at.X - $area.X - 28, $at.Y - $area.Y - 28, 56, 56)
         $file = '{0:000}.png' -f $n
         $picture.Save((Join-Path $folder $file)); $pen.Dispose(); $draw.Dispose(); $picture.Dispose()
-
-        # 2. 押した場所の名前を、UI Automationに聞く。
-        $name = ''; $kind = ''
-        try { $part = $uia::FromPoint((New-Object System.Windows.Point $at.X, $at.Y)).Current; $name = $part.Name; $kind = $part.LocalizedControlType } catch { }
-
-        [pscustomobject]@{ '番号' = $n; '日時' = $when.ToString('yyyy-MM-dd HH:mm:ss'); '押した場所' = $name; '種類' = $kind; '画像' = $file } |
+        [pscustomobject]@{ '番号' = $n; '日時' = $when.ToString('yyyy-MM-dd HH:mm:ss'); '押した場所' = $part.Name; '種類' = $part.Kind; '画像' = $file } |
             Export-Csv $list -Append -NoTypeInformation -Encoding UTF8
-        "$n $name"
+        "$n $($part.Name)"
+        $rest = $null
+    }
+    elseif (-not $down) {
+        if ($at -ne $rest) { $rest = $at; $part = $null }      # マウスが動いた
+        elseif ($null -eq $part) { $part = Get-Part $at }      # 止まったので、ここで聞いておく
     }
     $was = $down
     Start-Sleep -Milliseconds 10
