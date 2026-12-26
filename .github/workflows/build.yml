@@ -44,7 +44,7 @@ jobs:
       - shell: bash
         run: |
           sed -i 's/\r$//' scripts/release.sh
-          (cd out && 7z a -bso0 kit.zip app hand ../tests && 7z a -bso0 store-test.zip ./store/test.msix ./store/test.cer)
+          (cd out && 7z a -bso0 kit.zip app hand ../tests ../examples && 7z a -bso0 store-test.zip ./store/test.msix ./store/test.cer)
           bash scripts/release.sh out/SnapApp-Steps-Recorder-Setup-*.exe out/store/SnapApp-Steps-Recorder-*.msix out/store-test.zip out/kit.zip out/rules.txt
   live:
     needs: build
@@ -132,7 +132,7 @@ jobs:
   pictures:
     if: inputs.pictures
     needs: build
-    strategy: { fail-fast: false, matrix: { set: [pictures, pictures-ja] } }
+    strategy: { fail-fast: false, matrix: { set: [pictures, pictures-ja, evidence] } }
     runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
