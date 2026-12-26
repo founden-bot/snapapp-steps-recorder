@@ -54,6 +54,7 @@ internal static class Hand
                 switch (c[0])
                 {
                     case "click": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4); break;
+                    case "dash": SetCursorPos(int.Parse(c[1]), int.Parse(c[2])); Mouse(1, 2, 4); break; // no pause before the click
                     case "right": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(8, 16); break;
                     case "double": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4, 2, 4); break;
                     case "display": // display <w> <h>

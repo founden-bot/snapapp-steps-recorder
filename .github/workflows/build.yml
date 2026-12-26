@@ -132,7 +132,7 @@ jobs:
   pictures:
     if: inputs.pictures
     needs: build
-    strategy: { fail-fast: false, matrix: { set: [pictures, pictures-ja, evidence] } }
+    strategy: { fail-fast: false, matrix: { set: [pictures, pictures-ja, evidence, quick] } }
     runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
