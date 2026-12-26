@@ -1,7 +1,7 @@
 // The pictures of the Japanese pages: a tester goes through one test case of an order system (order-ja.html) while the app,
 // in Japanese, writes it down. Real clicks and real typing on a real Windows 11; the guide is what the app made.
 //   node tests/pictures-ja.mjs <app folder> <hand.exe> <folder for the pictures>
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 process.env.SNAPAPP_STEPS_LANGUAGE = 'ja-JP';
@@ -14,6 +14,8 @@ const app = 'SnapApp Steps Recorder', orders = plain('受注管理'), full = [-1
 const click = async (name, type) => { is(await press('click', orders, `^${plain(name)}$`, type), name); await wait(1300); };
 try {
   say(`        display: ${await hand('display', 1920, 1080)}, 150 %: ${await hand('scale', 2)}`); await wait(3000);
+  // Edge on this English Windows would offer to translate the page, right over it.
+  execFileSync('reg', ['add', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', '/v', 'TranslateEnabled', '/t', 'REG_DWORD', '/d', '0', '/f']);
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
   spawn(edge, ['--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(scratch, 'edge')}`, `--app=file:///${path.resolve('tests/order-ja.html').replaceAll('\\', '/')}`], { detached: true, stdio: 'ignore' });
   await find(orders, plain('受注一覧'), undefined, 40000);
@@ -22,7 +24,7 @@ try {
   is(await guide.run(`return document.documentElement.lang`) === 'ja', 'in Japanese');
   await hand('taskbar', 'off'); await wait(800);
   await hand('place', app, ...full); await hand('move', 1900, 700); await shot('1-start');
-  await hand('place', orders, ...full); await wait(1200);
+  await hand('place', orders, ...full); await wait(700); await hand('keys', '{ESC}'); await wait(700); // the start menu can come up as the taskbar goes
   await guide.run(`document.getElementById('record').click()`);
   is(await find('', `^${plain('完了')}$`, undefined, 9000), 'the bar is there'); await wait(900);
   await click('受注一覧', 'Button');
