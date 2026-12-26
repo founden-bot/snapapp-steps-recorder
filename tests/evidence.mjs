@@ -19,7 +19,7 @@ try {
   script.stdout.on('data', (part) => told += part); script.stderr.on('data', (part) => told += part);
   for (let i = 0; i < 60 && !told.includes(path.basename(out)); i++) await wait(500);
   await hand('place', orders, ...full); await wait(1500);
-  const clicks = [['受注一覧', 'Button'], ['新規登録', 'Button'], ['得意先', 'Edit'], ['翌日配送', 'RadioButton'], ['確認画面へ', 'Button'], ['登録する', 'Button']];
+  const round = [['受注一覧', 'Button'], ['新規登録', 'Button'], ['得意先', 'Edit'], ['翌日配送', 'RadioButton'], ['確認画面へ', 'Button'], ['登録する', 'Button']], clicks = [...round, ...round, ...round];
   for (const [name, type] of clicks) { is(await press('click', orders, `^${plain(name)}$`, type), `clicked ${name}`); await wait(1200); }
   await wait(1000); script.kill();
   const list = readFileSync(path.join(out, 'steps.csv'), 'utf8');

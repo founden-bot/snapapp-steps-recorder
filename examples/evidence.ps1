@@ -29,7 +29,7 @@ function Get-Part($at) {
 }
 
 "記録中です。画像の保存先: $folder"
-$n = 0; $was = $false; $rest = $null; $part = $null
+$n = 0; $was = $false; $rest = $null; $part = $null; $asked = Get-Date
 while ($true) {
     $state = [Mouse]::GetAsyncKeyState(1); $down = $state -lt 0
     $at = [System.Windows.Forms.Cursor]::Position
@@ -57,8 +57,9 @@ while ($true) {
         $rest = $null
     }
     elseif (-not $down) {
-        if ($at -ne $rest) { $rest = $at; $part = $null }      # マウスが動いた
-        elseif ($null -eq $part) { $part = Get-Part $at }      # 止まったので、ここで聞いておく
+        # マウスが止まっている間、0.1秒ごとに聞き直す。EdgeやChromeの最初の答えは「だいたいこの辺り」で、正しい答えは次に聞いたときに返る。
+        if ($at -ne $rest) { $rest = $at; $part = $null; $asked = Get-Date }
+        elseif (((Get-Date) - $asked).TotalMilliseconds -ge 100 -or $null -eq $part) { $part = Get-Part $at; $asked = Get-Date }
     }
     $was = $down
     Start-Sleep -Milliseconds 10
