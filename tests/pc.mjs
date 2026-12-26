@@ -48,7 +48,9 @@ export async function page() {
         await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
         let id = 0; const open = new Map();
         socket.onmessage = ({ data }) => { const m = JSON.parse(data); if (m.method === 'Runtime.exceptionThrown') is(false, `page error: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`); open.get(m.id)?.(m); open.delete(m.id); };
-        const send = (method, params = {}) => new Promise((resolve) => { open.set(++id, resolve); socket.send(JSON.stringify({ id, method, params })); });
+        const gone = { result: { exceptionDetails: { text: 'the page has gone' } } }; let over = false;
+        socket.onclose = () => { over = true; for (const answer of open.values()) answer(gone); };
+        const send = (method, params = {}) => new Promise((resolve) => { if (over) return resolve(gone); open.set(++id, resolve); socket.send(JSON.stringify({ id, method, params })); });
         await send('Runtime.enable'); await send('Page.enable');
         const run = async (code) => { const { result } = await send('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true, userGesture: true }); if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'page'); return result?.result?.value; };
         const until = async (code, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(150)) { try { if (await run(`return ${code}`)) return true; } catch { /* not yet */ } } return false; };

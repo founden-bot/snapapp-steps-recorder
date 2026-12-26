@@ -13,7 +13,6 @@ Go through a task once on Windows 10 or 11 and get a numbered, screenshot-annota
   scoop install snapapp/snapapp-steps-recorder
   ```
 - **No-install browser version (locked-down work PCs)**: [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder) (Edge, Chrome, Firefox)
-- **Firefox Add-on (local browser step recorder)**: [SnapApp: Steps Recorder & Guide Maker on Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/snapapp-steps-recorder/)
 
 Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), in 22 languages. No administrator privileges, no account, and nothing is uploaded.
 
@@ -56,12 +55,3 @@ dotnet build src/SnapAppSteps.csproj -c Release -o out/app
 ```
 
 Copyright O-mega Enterprise, Inc. All rights reserved.
-
-
-## Regulated Teams & IT Security Review (Zero Cloud Uploads, Zero Keylogger)
-
-Built for compliance, HR, legal, finance, healthcare (HIPAA/PHI), and customer-support teams preparing January 2027 SOPs and audit documentation without uploading screens to hosted tools like Scribe or Tango:
-
-- **Compliance & Regulated Teams Hub:** [snapapp.im/compliance-screenshots](https://snapapp.im/compliance-screenshots?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
-- **IT Security Architecture & 1-Click Vendor Review PDF:** [snapapp.im/security](https://snapapp.im/security?utm_source=github&utm_medium=readme&utm_campaign=steps-compliance)
-- **Local PDF/PNG Leak Scanner CLI:** [tools/redaction-leak-check](https://github.com/founden-bot/snapapp/tree/main/tools/redaction-leak-check)

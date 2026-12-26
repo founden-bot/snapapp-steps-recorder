@@ -132,6 +132,7 @@ jobs:
   pictures:
     if: inputs.pictures
     needs: build
+    strategy: { fail-fast: false, matrix: { set: [pictures, pictures-ja] } }
     runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
@@ -142,9 +143,9 @@ jobs:
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
           foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
           Set-LocalUser -Name $env:USERNAME -FullName 'Front desk'
-          $p = Start-Process node -ArgumentList 'tests/pictures.mjs','app','hand/hand.exe','pictures' -PassThru -NoNewWindow
+          $p = Start-Process node -ArgumentList 'tests/${{ matrix.set }}.mjs','app','hand/hand.exe','${{ matrix.set }}' -PassThru -NoNewWindow
           if (-not $p.WaitForExit(300000)) { $p.Kill(); 'took too long'; exit 1 }
           exit $p.ExitCode
       - if: always()
         shell: bash
-        run: 7z a -bso0 pictures.zip pictures && gh release upload "$TAG" pictures.zip --clobber
+        run: 7z a -bso0 ${{ matrix.set }}.zip ${{ matrix.set }} && gh release upload "$TAG" ${{ matrix.set }}.zip --clobber

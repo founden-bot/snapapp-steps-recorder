@@ -1,0 +1,26 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>受注管理（テスト環境）</title>
+<!-- The order system a tester tries out in pictures-ja.mjs. An example: no real customer, no real order. -->
+<style>
+  body { margin: 0; font: 17px/1.6 "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif; color: #1c2430; background: #f4f6fa; }
+  header { height: 56px; display: flex; align-items: center; gap: 26px; padding: 0 28px; background: #23395d; color: #fff; }
+  header b { font-size: 19px; margin-right: 18px; } header button { font: inherit; color: #fff; background: none; border: 0; padding: 14px 10px; border-bottom: 3px solid transparent; } header button.on { border-color: #7db7ff; }
+  main { max-width: 900px; margin: 0 auto; padding: 26px 28px; } section { background: #fff; border: 1px solid #dfe5ed; border-radius: 10px; padding: 22px 28px; } h1 { font-size: 24px; margin: 0 0 14px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; } .go { font: inherit; padding: 8px 24px; border: 0; border-radius: 6px; background: #1769d2; color: #fff; } .quiet { font: inherit; padding: 8px 18px; border: 1px solid #b9c4d3; border-radius: 6px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; } th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #edf0f4; } th { color: #5b6778; font-weight: 500; }
+  .field { margin: 14px 0; } .field > span { display: inline-block; width: 120px; color: #3d4a5c; } input[type=text] { font: inherit; padding: 6px 10px; width: 260px; } .field label { margin-right: 26px; }
+  .end { margin-top: 22px; display: flex; gap: 14px; } .ok { background: #e7f6ec; border: 1px solid #a9d8b8; color: #1b5e34; border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; }
+</style>
+<header><b>受注管理</b><button id="t0">ホーム</button><button id="t1">受注一覧</button><button>得意先</button><button>商品</button></header>
+<main><section id="v"></section></main>
+<script>
+  const v = document.getElementById('v'), rows = [['J-1041', 'みどり文具店', 'A4コピー用紙', '20', '登録済み'], ['J-1040', 'はるか建設', '名刺用紙', '4', '出荷済み'], ['J-1039', 'さくら商事', 'ボールペン 黒', '30', '出荷済み']];
+  let order = { who: '', what: 'A4コピー用紙', many: '', when: '' };
+  const on = (n) => [0, 1].forEach((i) => document.getElementById('t' + i).className = i === n ? 'on' : '');
+  const list = (said) => { on(1); v.innerHTML = `${said ? `<div class="ok" role="status">${said}</div>` : ''}<div class="bar"><h1>受注一覧</h1><button class="go" id="new">新規登録</button></div><table><tr><th>受注番号</th><th>得意先</th><th>商品</th><th>数量</th><th>状態</th></tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; document.getElementById('new').onclick = form; };
+  const form = () => { v.innerHTML = `<h1>受注の新規登録</h1><div class="field"><span>得意先</span><input type="text" id="who" aria-label="得意先"></div><div class="field"><span>商品</span>${order.what}</div><div class="field"><span>数量</span><input type="text" id="many" aria-label="数量"></div><div class="field"><span>配送</span><label><input type="radio" name="w" value="通常配送"> 通常配送</label><label><input type="radio" name="w" value="翌日配送"> 翌日配送</label></div><div class="end"><button class="go" id="check">確認画面へ</button><button class="quiet">キャンセル</button></div>`;
+    document.getElementById('check').onclick = () => { order = { ...order, who: document.getElementById('who').value, many: document.getElementById('many').value, when: v.querySelector('input[name=w]:checked')?.value ?? '' }; check(); }; };
+  const check = () => { v.innerHTML = `<h1>入力内容の確認</h1><table><tr><th>得意先</th><td>${order.who}</td></tr><tr><th>商品</th><td>${order.what}</td></tr><tr><th>数量</th><td>${order.many}</td></tr><tr><th>配送</th><td>${order.when}</td></tr></table><div class="end"><button class="go" id="save">登録する</button><button class="quiet">戻る</button></div>`;
+    document.getElementById('save').onclick = () => { rows.unshift(['J-1042', order.who, order.what, order.many, '登録済み']); list('受注番号 J-1042 で登録しました。'); }; };
+  document.getElementById('t1').onclick = () => list(); on(0);
+  v.innerHTML = '<h1>ホーム</h1><p>テスト環境です。登録した内容は毎晩リセットされます。</p><table><tr><th>今日の受注</th><td>3件</td></tr><tr><th>出荷待ち</th><td>1件</td></tr></table>';
+</script></html>
