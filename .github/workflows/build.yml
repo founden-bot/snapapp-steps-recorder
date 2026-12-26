@@ -141,6 +141,8 @@ jobs:
       - shell: pwsh
         run: |
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          # The machine's own Linux update prompt opens over the test at any moment (Dec 26 2026, build 21): its program is not started here.
+          $w = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $w -Force | Out-Null; Set-ItemProperty $w Debugger systray.exe
           foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
           Set-LocalUser -Name $env:USERNAME -FullName 'Front desk'
           $p = Start-Process node -ArgumentList 'tests/${{ matrix.set }}.mjs','app','hand/hand.exe','${{ matrix.set }}' -PassThru -NoNewWindow
