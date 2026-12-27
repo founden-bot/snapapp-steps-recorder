@@ -27,7 +27,33 @@ Works on Windows 10 (1809+) and Windows 11 (x64 and Arm64), in 22 languages. No 
 | Keyboard logging | None | N/A | Varies | **None (no keyboard hook)** |
 | Built-in redaction | No | On screenshots | Paid tier | Yes (baked into exported images) |
 | Works without admin rights | Built-in | Built-in | Browser extension | Yes (per-user `%LOCALAPPDATA%` install) |
-| Price | Being removed | Free | $22-$25 a month for one person, billed yearly | Free up to 10 steps; Pro one-time ($19.99) |
+| Price | Being removed | Free | $22-$25 a month for one person, billed yearly | Free up to 10 steps; $19.99 once for one person, $299 once for an organisation |
+
+## For help desks and IT
+
+Does your help page tell people to open `psr.exe` and send you the file? They can use the [browser recorder](https://snapapp.im/steps-recorder) instead: nothing to install, no account, and free for guides of up to 10 steps. There is [text for your help page](https://snapapp.im/steps-recorder-for-help-desks) to paste.
+
+For your own staff, install the Windows program from your deployment tool, in the user's session, without administrator rights:
+
+```powershell
+choco install snapapp-steps-recorder -y
+# or
+SnapApp-Steps-Recorder-Setup-1.0.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+```
+
+What it costs for people who make guides, at list prices on each maker's own page on December 27, 2026, without tax:
+
+| Tool | 1 person | 5 people | 25 people | How you pay |
+| :--- | ---: | ---: | ---: | :--- |
+| StepForge | $0 | $0 | $0 | Free, open source |
+| **SnapApp Steps Recorder** | $19.99 | $79 | $299 | Once. Half price through December 31, 2026 |
+| Stepsmith | $79 | $645 | $3,225 | Once, one PC per seat |
+| Folge, business licence | $155 | $775 | $3,875 | Once |
+| Tango | $264 | $900 | $4,500 | Every year |
+| Scribe | $300 | $780 | $3,900 | Every year |
+| FlowShare Professional | $528 | $2,640 | $13,200 | Every year |
+
+The $299 is one licence for a whole organisation, on Windows, on Mac and in the browser. [Buy for 5 people, 10 people or everyone](https://snapapp.im/steps-recorder-for-help-desks): by card, with an invoice that carries your company name and tax ID, and one key by email.
 
 ## What it does
 
