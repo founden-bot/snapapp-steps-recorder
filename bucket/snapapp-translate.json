@@ -1,13 +1,13 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Screen translator for Windows: the translation of a game, a comic, a video or a program lies over its own words, once or live. Works on the PC itself, without an account.",
   "homepage": "https://snapapp.im/translate-screen-windows",
   "license": {
     "identifier": "Proprietary",
     "url": "https://snapapp.im/legal/terms"
   },
-  "url": "https://github.com/founden-bot/snapapp-translate-windows/releases/download/v1.0.0/SnapApp-Translate-Setup-1.0.0.exe",
-  "hash": "6166601c4a8ca20f758202aa8b2d4692ad953a44a511560f9c2aef9bd2f253e5",
+  "url": "https://github.com/founden-bot/snapapp-translate-windows/releases/download/v1.1.0/SnapApp-Translate-Setup-1.1.0.exe",
+  "hash": "62a7c51d19766ec01eaeba77afdec9112346d3a49a8ce7d929ec2fdeefd2b232",
   "innosetup": true,
   "shortcuts": [
     [
