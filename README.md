@@ -7,6 +7,7 @@ Go through a task once on Windows 10 or 11 and get a numbered, screenshot-annota
 ## Install
 
 - **Direct installer (2.3 MB, x64 & Arm64, no admin required)**: [latest GitHub release](https://github.com/founden-bot/snapapp-steps-recorder/releases/latest) or [snapapp.im/steps-recorder-windows](https://snapapp.im/steps-recorder-windows)
+- **Chocolatey**, for one PC or many: `choco install snapapp-steps-recorder`
 - **Scoop**:
   ```powershell
   scoop bucket add snapapp https://github.com/founden-bot/snapapp-steps-recorder
