@@ -1,4 +1,4 @@
-// What the tests on a real PC share, for both apps (SNAPAPP_APP says which): a hand that clicks and types, the app, and its page.
+// What the tests on a real PC share, for every app (SNAPAPP_APP says which): a hand that clicks and types, the app, and its page.
 //   hand.exe    real mouse clicks and keys (Hand.cs)
 //   STEPS_AUMID set: the app is the installed Store package, started the way the Start menu starts it. Its settings then
 //               come from the user's environment, where the workflow has put them.
@@ -10,8 +10,9 @@ import path from 'node:path';
 export const [appFolder, handFile, said] = process.argv.slice(2).map((p) => path.resolve(p));
 export const saves = path.join(said, 'files'), scratch = path.join(said, '..', 'scratch'), home = path.join(scratch, 'home'), desk = path.join(scratch, 'desk');
 for (const folder of [said, saves, home, desk]) mkdirSync(folder, { recursive: true });
-const { prefix, program, address } = process.env.SNAPAPP_APP === 'snip'
-  ? { prefix: 'SNAPAPP_SNIP_', program: 'SnapApp Snipping Tool.exe', address: 'snip.html' } : { prefix: 'SNAPAPP_STEPS_', program: 'SnapApp Steps Recorder.exe', address: 'guide.html' };
+const { prefix, program, address } = {
+  snip: { prefix: 'SNAPAPP_SNIP_', program: 'SnapApp Snipping Tool.exe', address: 'snip.html' }, translate: { prefix: 'SNAPAPP_TRANSLATE_', program: 'SnapApp Translate.exe', address: 'translate.html' },
+}[process.env.SNAPAPP_APP] ?? { prefix: 'SNAPAPP_STEPS_', program: 'SnapApp Steps Recorder.exe', address: 'guide.html' };
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const now = { wrong: 0 };
 const lines = [];

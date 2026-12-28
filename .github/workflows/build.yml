@@ -33,11 +33,7 @@ jobs:
           Get-Content out/rules.txt
           exit $p.ExitCode
       - name: Installer
-        run: |
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
-          & $iscc /Q "/DAppVersion=$env:V" installer/steps.iss
-          if ($LASTEXITCODE) { exit 1 }
+        run: scripts/installer.ps1 installer/steps.iss $env:V
       - name: Store package
         shell: powershell
         run: scripts/store-package.ps1 $env:V
@@ -58,7 +54,10 @@ jobs:
         shell: pwsh
         run: |
           $setup = (Get-Item *-Setup-*.exe).FullName; $app = "$env:LOCALAPPDATA\Programs\SnapApp Steps Recorder"
+          # Over the version people have now: one app and one entry in Windows' list have to be left.
+          gh release download -p '*-Setup-*.exe' -D before; Start-Process (Get-Item before/*.exe).FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru | ForEach-Object { "before: ended $($_.WaitForExit(90000)), code $($_.ExitCode)" }
           $s = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; "setup ended by itself: $($s.WaitForExit(90000)), code $($s.ExitCode)"
+          "in Windows' list: $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction Ignore | Where-Object DisplayName -eq 'SnapApp Steps Recorder' | ForEach-Object { $_.DisplayVersion }) -join ' and ')"
           "installed: $(Test-Path "$app\SnapApp Steps Recorder.exe"), in the Start menu: $(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SnapApp Steps Recorder.lnk")"
           Start-Process "$app\SnapApp Steps Recorder.exe"; Start-Sleep 12
           "running: $(@(Get-Process 'SnapApp Steps Recorder' -ErrorAction Ignore).Count), window: $((Get-Process 'SnapApp Steps Recorder' -ErrorAction Ignore).MainWindowTitle)"

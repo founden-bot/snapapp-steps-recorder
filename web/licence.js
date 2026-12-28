@@ -64,9 +64,12 @@ export function licence({ site, store, allowed, permit, open }) {
 
   function browserName() {
     const agent = navigator.userAgent;
-    if (/Edg\//.test(agent)) return 'Microsoft Edge';
-    if (/Firefox\//.test(agent)) return 'Firefox';
-    return 'Chrome';
+    if (/OPR\//.test(agent)) return 'Opera';
+    if (/Edg(?:A|iOS)?\//.test(agent)) return 'Microsoft Edge';
+    if (/(?:Firefox|FxiOS)\//.test(agent)) return 'Firefox';
+    if (/(?:Chrome|CriOS)\//.test(agent)) return 'Chrome';
+    if (/Safari\//.test(agent)) return 'Safari';
+    return 'Browser';
   }
 
   /** Opens snapapp.im to buy Pro or sign in, for this browser. Call it straight from a click: the browser may ask first.
