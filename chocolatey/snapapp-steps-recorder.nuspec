@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>snapapp-steps-recorder</id>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packageSourceUrl>https://github.com/founden-bot/snapapp-steps-recorder/tree/main/chocolatey</packageSourceUrl>
     <owners>snapapp</owners>
     <title>SnapApp Steps Recorder</title>
@@ -32,7 +32,7 @@ Do a task once and every click, in any Windows program, becomes a numbered step:
 - Installs for the current user and needs no administrator.
 - Guides of up to 10 steps are free. Longer guides need SnapApp Pro, a paid upgrade.
 ]]></description>
-    <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.1</releaseNotes>
+    <releaseNotes>https://github.com/founden-bot/snapapp-steps-recorder/releases/tag/v1.0.2</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

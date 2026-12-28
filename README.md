@@ -38,7 +38,7 @@ For your own staff, install the Windows program from your deployment tool, in th
 ```powershell
 choco install snapapp-steps-recorder -y
 # or
-SnapApp-Steps-Recorder-Setup-1.0.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+SnapApp-Steps-Recorder-Setup-1.0.2.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
 What it costs for people who make guides, at list prices on each maker's own page on December 27, 2026, without tax:
