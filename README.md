@@ -82,3 +82,9 @@ dotnet build src/SnapAppSteps.csproj -c Release -o out/app
 ```
 
 Copyright O-mega Enterprise, Inc. All rights reserved.
+
+## Pro & Team Licenses (One-Time, Zero Renewals)
+
+- **Try in your browser first (zero install, zero uploads):** [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder)
+- **Solo Pro Lifetime:** $9.99 once through December 31 ($19.99 regular) at [snapapp.im/pricing](https://snapapp.im/pricing) (unlocks unlimited steps, unbranded PDF/Word/HTML exports, and covers Windows, Mac, browser extensions, and VS Code/Cursor).
+- **Team Lifetime Packs:** 5 people for $39.50 once ($79 regular), 10 for $69.50 once ($139 regular), or everyone at your company for $149.50 once ($299 regular) at [snapapp.im/teams](https://snapapp.im/teams).
