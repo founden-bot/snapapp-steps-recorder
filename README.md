@@ -88,3 +88,12 @@ Copyright O-mega Enterprise, Inc. All rights reserved.
 - **Try in your browser first (zero install, zero uploads):** [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder)
 - **Solo Pro Lifetime:** $9.99 once through December 31 ($19.99 regular) at [snapapp.im/pricing](https://snapapp.im/pricing) (unlocks unlimited steps, unbranded PDF/Word/HTML exports, and covers Windows, Mac, browser extensions, and VS Code/Cursor).
 - **Team Lifetime Packs:** 5 people for $39.50 once ($79 regular), 10 for $69.50 once ($139 regular), or everyone at your company for $149.50 once ($299 regular) at [snapapp.im/teams](https://snapapp.im/teams).
+
+## Zero-Upload Legacy File Openers (Included With One SnapApp Pro License)
+
+The same [SnapApp Pro Lifetime license](https://snapapp.im/pricing#buy) also removes batch and folder limits across four 100% local browser openers (nothing uploaded, works on Windows, Mac, Linux, and iPad):
+
+- **Microsoft Access (`.mdb`, `.accdb`)**: [snapapp.im/open-mdb-file](https://snapapp.im/open-mdb-file) (export multi-sheet Excel `.xlsx`, CSV, SQL; [52-file benchmark](https://snapapp.im/blog/open-mdb-accdb-files-without-access))
+- **Microsoft Visio (`.vsd`, `.vsdx`)**: [snapapp.im/open-vsd-file](https://snapapp.im/open-vsd-file) (export searchable PDF, SVG, PowerPoint `.pptx`; [46-file benchmark](https://snapapp.im/blog/open-vsd-vsdx-files-without-visio))
+- **WordPerfect (`.wpd`) & MS Works (`.wps`)**: [snapapp.im/open-wpd-file](https://snapapp.im/open-wpd-file) (WebAssembly local reader, export PDF or Word `.docx`; [42-file benchmark](https://snapapp.im/blog/open-wpd-wps-files-without-wordperfect))
+- **Microsoft Publisher (`.pub`, retired Oct 2026)**: [snapapp.im/open-pub-file](https://snapapp.im/open-pub-file) (export PDF or PowerPoint `.pptx`; [51-file benchmark](https://snapapp.im/blog/open-pub-file-without-publisher-tested))
