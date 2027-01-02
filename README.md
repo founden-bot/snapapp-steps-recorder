@@ -46,7 +46,7 @@ What it costs for people who make guides, at list prices on each maker's own pag
 | Tool | 1 person | 5 people | 25 people | How you pay |
 | :--- | ---: | ---: | ---: | :--- |
 | StepForge | $0 | $0 | $0 | Free, open source |
-| **SnapApp Steps Recorder** | $19.99 | $79 | $299 | Once. Half price through December 31, 2026 |
+| **SnapApp Steps Recorder** | $19.99 | $79 | $299 | Once. 35% off through Jan 15, 2027 (SNAPAPP2027 / SNAPAPP2027TEAM) |
 | Stepsmith | $79 | $645 | $3,225 | Once, one PC per seat |
 | Folge, business licence | $155 | $775 | $3,875 | Once |
 | Tango | $264 | $900 | $4,500 | Every year |
@@ -86,8 +86,8 @@ Copyright O-mega Enterprise, Inc. All rights reserved.
 ## Pro & Team Licenses (One-Time, Zero Renewals)
 
 - **Try in your browser first (zero install, zero uploads):** [snapapp.im/steps-recorder](https://snapapp.im/steps-recorder)
-- **Solo Pro Lifetime:** $9.99 once through December 31 ($19.99 regular) at [snapapp.im/pricing](https://snapapp.im/pricing) (unlocks unlimited steps, unbranded PDF/Word/HTML exports, and covers Windows, Mac, browser extensions, and VS Code/Cursor).
-- **Team Lifetime Packs:** 5 people for $39.50 once ($79 regular), 10 for $69.50 once ($139 regular), or everyone at your company for $149.50 once ($299 regular) at [snapapp.im/teams](https://snapapp.im/teams).
+- **Solo Pro:** $1.99/mo, $9.99/yr, or $19.99 lifetime ($12.99 once with code `SNAPAPP2027` through Jan 15, 2027) at [snapapp.im/pro](https://snapapp.im/pro) (unlocks unlimited steps, unbranded PDF/Word/HTML exports, and covers Windows, Mac, browser extensions, and VS Code/Cursor).
+- **Team Lifetime Packs:** 5 seats for $51.35 once ($79 regular) or Unlimited seats for $194.35 once ($299 regular) with code `SNAPAPP2027TEAM` through Jan 15, 2027 at [snapapp.im/teams](https://snapapp.im/teams).
 
 ## Zero-Upload Legacy File Openers (Included With One SnapApp Pro License)
 
